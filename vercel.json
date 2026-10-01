@@ -1,5 +1,8 @@
 {
   "rewrites": [
+    { "source": "/landing-v1", "destination": "/landing-v1/index.html" },
+    { "source": "/landing-v1/(.*)", "destination": "/landing-v1/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
+

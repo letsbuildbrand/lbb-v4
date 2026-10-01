@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LBB · Your White-Label Video Production Backend</title>
+<meta name="description" content="LBB is the 100% white-labelled video production backend for agencies, creators and businesses. 27 professional editors. From $25 per edited video.">
+<meta name="theme-color" content="#F3F2F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* =====================================================================
+   TOKENS
+   ===================================================================== */
+:root{
+  --bg:#F3F2F2; --surface:#EAE9E9; --text:#201F1D;
+  --n100:#F8F4F4; --n200:#EAE7E7; --n300:#D7D3D3; --n400:#BAB6B6; --n500:#9B9797;
+  --n600:#7D7979; --n700:#605D5D; --n800:#444141; --n900:#2D2B2B;
+  --accent:#B68235;
+  --a100:#FFF3E4; --a200:#FFE3BF; --a300:#FACB8D; --a400:#E1AD66; --a500:#C28D41;
+  --a600:#A06F24; --a700:#7D5411; --a800:#5A3B0A; --a900:#3A270D;
+  --risk:#A9543F; --risk-bg:#F6E4DE;
+  --dark:#252322;
+  --divider:rgba(32,31,29,.16); --divider-d:rgba(248,244,244,.14);
+  --shadow-sm:0 1px 2px rgba(45,43,43,.14);
+  --shadow-md:0 3px 10px rgba(45,43,43,.16);
+  --shadow-lg:0 12px 32px rgba(45,43,43,.22);
+  --shadow-float:0 30px 60px -24px rgba(45,43,43,.42);
+  --serif:"Cormorant Garamond","Cormorant",Garamond,Georgia,serif;
+  --body:"Lora",Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+
+/* =====================================================================
+   BASE + TYPOGRAPHY
+   Readability: display type runs at line-height 1.04 to 1.12 with
+   near-neutral tracking. Cormorant has a small x-height, so tight
+   leading and negative tracking made it look vertically squeezed.
+   ===================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;overflow-x:clip}
+img,svg,video{display:block;max-width:100%}
+a{color:var(--a700);text-underline-offset:4px}
+button,input,textarea{font:inherit;color:inherit}
+p{margin:0}
+h1,h2,h3,h4{margin:0;font-weight:500}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:rgba(182,130,53,.28)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:480px){.hide-sm{display:none}}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.sec{padding:clamp(92px,11vw,150px) 0;position:relative}
+.sec-surface{background:var(--surface)}
+.sec-rule{border-top:1px solid var(--divider)}
+.dark{background:var(--dark);color:var(--n100)}
+.center{text-align:center}
+.measure{max-width:880px;margin-left:auto;margin-right:auto}
+
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:var(--body);font-size:12.5px;font-weight:500;line-height:1.6;letter-spacing:.15em;text-transform:uppercase;color:var(--a700)}
+.dark .eyebrow{color:var(--a400)}
+.tc{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;border:1px solid var(--divider);
+  font:600 11.5px/1.2 ui-monospace,"SFMono-Regular",Menlo,monospace;letter-spacing:.06em;color:var(--n700)}
+.tc::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+.dark .tc{border-color:var(--divider-d);color:var(--n400)}
+
+.display{font-family:var(--serif);font-weight:500;font-size:clamp(42px,7.4vw,106px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.h2{font-family:var(--serif);font-weight:500;font-size:clamp(38px,5.2vw,72px);line-height:1.08;letter-spacing:-.008em;text-wrap:balance;margin-top:20px}
+.h2-xl{font-size:clamp(42px,6.6vw,96px);line-height:1.05}
+.h3{font-family:var(--serif);font-weight:600;font-size:clamp(26px,2.5vw,33px);line-height:1.16}
+.lead{font-family:var(--serif);font-weight:500;font-size:clamp(25px,2.9vw,35px);line-height:1.3;text-wrap:balance}
+.body-lg{font-size:clamp(17px,1.55vw,19.5px);line-height:1.75;color:var(--n700);text-wrap:pretty}
+.dark .body-lg{color:var(--n300)}
+.body-lg b,.body-lg strong{color:var(--text);font-weight:600}
+.dark .body-lg b,.dark .body-lg strong{color:var(--n100)}
+.gold-i{font-style:italic;color:var(--a600)}
+.dark .gold-i{color:var(--a400)}
+.mark{background:linear-gradient(var(--a200),var(--a200)) no-repeat 0 90%/0% 34%;padding:0 4px;margin:0 -2px;
+  transition:background-size 1.2s var(--ease-out) .35s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mark.in,html:not(.js) .mark{background-size:100% 34%}
+.dark .mark{background-image:linear-gradient(rgba(225,173,102,.3),rgba(225,173,102,.3))}
+.closer{margin-top:clamp(40px,5vw,64px);font:500 clamp(25px,2.8vw,34px)/1.3 var(--serif);text-wrap:balance}
+.closer em{font-style:italic;color:var(--a600)}
+.dark .closer em{color:var(--a400)}
+
+.js [data-reveal]{opacity:0;transform:translate3d(0,18px,0);transition:opacity .75s ease,transform .9s var(--ease-out)}
+.js [data-reveal].in{opacity:1;transform:none}
+
+/* =====================================================================
+   COMPONENTS
+   ===================================================================== */
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic-fill{fill:currentColor;stroke:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 30px;border-radius:999px;border:0;
+  background:var(--text);color:var(--n100);font:600 17px/1 var(--body);text-decoration:none;cursor:pointer;white-space:nowrap;
+  box-shadow:0 10px 30px -10px rgba(45,43,43,.6);transition:transform .25s var(--ease),background .2s,opacity .3s}
+.btn:hover{background:var(--n800);color:var(--n100);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn-light{background:var(--n100);color:var(--text);box-shadow:none}
+.btn-light:hover{background:var(--a100);color:var(--text)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--divider);box-shadow:none}
+.btn-ghost:hover{background:rgba(45,43,43,.05);color:var(--text);border-color:var(--n500)}
+.dark .btn-ghost{color:var(--n100);border-color:var(--divider-d)}
+.dark .btn-ghost:hover{background:rgba(248,244,244,.06);color:var(--n100)}
+.btn-sm{height:42px;padding:0 18px;font-size:14.5px;box-shadow:none}
+.btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.link{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;color:var(--a700);text-decoration:none}
+.link:hover{color:var(--a600);text-decoration:underline}
+.link .ic{width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;border:1px solid var(--divider);
+  background:rgba(248,244,244,.55);font-size:14.5px;line-height:1.3;color:var(--n800)}
+.chip .ic{width:14px;height:14px;color:var(--a600);stroke-width:2.6}
+.dark .chip{background:rgba(248,244,244,.04);border-color:var(--divider-d);color:var(--n200)}
+.dark .chip .ic{color:var(--a400)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.card-p{padding:clamp(26px,3vw,36px);border-radius:28px;background:var(--bg);border:1px solid var(--divider)}
+.sec-surface .card-p{background:var(--n100)}
+.panel{border-radius:32px;background:var(--n100);border:1px solid var(--divider);padding:clamp(26px,5vw,60px)}
+.k-label{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--n600)}
+.dark .k-label{color:var(--n500)}
+.ok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--a400);color:var(--n900);flex:none}
+.ok .ic{width:14px;height:14px;stroke-width:3}
+.no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--n200);color:var(--n700);flex:none}
+.no .ic{width:13px;height:13px;stroke-width:2.8}
+.dark .no{background:rgba(248,244,244,.08);color:var(--n400)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:48px clamp(40px,6vw,88px);align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.ticklist{display:grid;gap:14px}
+.ticklist li{display:flex;gap:14px;align-items:flex-start;font-size:clamp(17px,1.5vw,19px);line-height:1.55}
+.ticklist .ok,.ticklist .no{margin-top:1px}
+.strike li span.t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:transparent;transition:text-decoration-color .6s ease}
+.strike.in li span.t{text-decoration-color:var(--accent)}
+.strike li:nth-child(2) span.t{transition-delay:.15s}.strike li:nth-child(3) span.t{transition-delay:.3s}
+.strike li:nth-child(4) span.t{transition-delay:.45s}.strike li:nth-child(5) span.t{transition-delay:.6s}
+.strike li:nth-child(6) span.t{transition-delay:.75s}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:rgba(45,43,43,.07)}
+.tabs button{border:0;cursor:pointer;white-space:nowrap;padding:11px 20px;border-radius:999px;font-size:15px;font-weight:600;line-height:1.2;
+  background:transparent;color:var(--n700);transition:background .25s,color .25s,box-shadow .25s}
+.tabs button[aria-selected="true"]{background:var(--n100);color:var(--text);box-shadow:var(--shadow-md)}
+.tabs button span{font-weight:500;color:var(--n500);margin-left:4px;font-feature-settings:"tnum"}
+.dark .tabs{background:rgba(248,244,244,.08)}
+.dark .tabs button{color:var(--n400)}
+.dark .tabs button[aria-selected="true"]{background:var(--n100);color:var(--text)}
+.tab-scroll{margin:0 -20px;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
+.tab-scroll::-webkit-scrollbar{display:none}
+.fade-swap{transition:opacity .3s ease,transform .4s var(--ease)}
+.fade-swap.swap{opacity:0;transform:translateY(8px)}
+
+/* =====================================================================
+   NAV
+   ===================================================================== */
+.nav-shell{position:fixed;top:12px;left:0;right:0;z-index:80;display:flex;justify-content:center;padding:0 12px;pointer-events:none}
+.nav{pointer-events:auto;width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:8px 8px 8px 16px;border-radius:999px;background:rgba(248,244,244,.58);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgba(248,244,244,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 1px rgba(45,43,43,.05),0 12px 40px -16px rgba(45,43,43,.3)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);min-width:0}
+.badge{width:34px;height:34px;border-radius:50%;background:var(--text);color:var(--n100);display:grid;place-items:center;font:600 13px/1 var(--serif);letter-spacing:.04em;flex:none}
+.brand-name{font:600 21px/1.1 var(--serif);white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{padding:9px 13px;border-radius:999px;font-size:14.5px;color:var(--n800);text-decoration:none;transition:background .2s,color .2s;white-space:nowrap}
+.nav-links a:hover{background:rgba(45,43,43,.06);color:var(--text)}
+.nav-links a.wl{color:var(--a700);font-weight:600}
+.nav-right{display:flex;align-items:center;gap:6px}
+@media (max-width:980px){.nav-links{display:none}}
+@media (max-width:420px){.brand-name{font-size:18px}}
+
+/* =====================================================================
+   HERO
+   ===================================================================== */
+.hero{padding:clamp(116px,12vw,156px) 0 clamp(72px,8vw,110px);position:relative}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:760px;pointer-events:none;background:radial-gradient(60% 55% at 50% 0%,rgba(255,227,191,.5),transparent 70%)}
+.hero .wrap{position:relative;text-align:center}
+.prehook{display:inline-flex;align-items:flex-start;gap:12px;max-width:640px;margin:0 auto;padding:14px 20px 14px 14px;border-radius:22px 22px 22px 6px;
+  background:var(--n100);border:1px solid var(--divider);box-shadow:var(--shadow-md);text-align:left}
+.prehook .av{width:34px;height:34px;border-radius:50%;background:var(--a200);color:var(--a800);display:grid;place-items:center;font:600 15px/1 var(--serif);flex:none}
+.prehook p{font:italic 500 clamp(19px,2vw,23px)/1.4 var(--serif);color:var(--n800)}
+.prehook p b{font-weight:600;color:var(--text)}
+.hero h1{margin:34px auto 0;max-width:1060px}
+.hero h1 .l{display:block}
+.hero h1 .l3{display:block;margin-top:.1em;font-style:italic;color:var(--a600);font-size:.62em;line-height:1.15}
+.verb{position:relative;transition:color .5s ease}
+.verb::after{content:"";position:absolute;left:-.03em;right:-.03em;bottom:.08em;height:.2em;background:var(--a200);z-index:-1;border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease-out)}
+.verb.on::after{transform:scaleX(1)}
+.verb:not(.on){color:var(--n600)}
+.rot{display:inline-block;position:relative;white-space:nowrap;vertical-align:baseline;text-align:left;clip-path:inset(-.15em -.08em -.32em -.08em);transition:width .65s var(--ease)}
+.rot .sizer{visibility:hidden;display:inline-block}
+.rot .w{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transform:translate3d(0,.7em,0);transition:transform .7s var(--ease-out),opacity .45s ease;font-style:italic;color:var(--a600)}
+.rot .w.on{opacity:1;transform:none}
+.rot .w.out{opacity:0;transform:translate3d(0,-.7em,0)}
+.hero .sub{margin:30px auto 0;max-width:760px}
+.stops{display:grid;gap:10px;max-width:640px;margin:32px auto 0;text-align:left}
+.stops li{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;border:1px solid var(--divider);background:rgba(248,244,244,.6);font-size:clamp(16.5px,1.5vw,18px);line-height:1.45}
+.stops li b{font-weight:600}
+.stops li.go{border-color:var(--a400);background:var(--a100)}
+.hero .btn-row{justify-content:center;margin-top:36px}
+.hero .chips{justify-content:center;margin-top:28px}
+
+/* chat comparison */
+.compare{max-width:1060px;margin:clamp(64px,8vw,100px) auto 0;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(32px,6vw,80px);align-items:center;text-align:left}
+@media (max-width:860px){.compare{grid-template-columns:1fr}.compare .ph{order:-1}}
+.compare .cap-big{font:500 clamp(32px,4vw,52px)/1.1 var(--serif);text-wrap:balance;margin-top:18px}
+.compare .verdict{margin-top:22px;font:italic 500 clamp(22px,2.2vw,28px)/1.3 var(--serif);min-height:2.6em;color:var(--risk);transition:color .4s}
+.compare.with .verdict{color:var(--a600)}
+.ph{border-radius:34px;padding:8px;background:var(--n100);border:1px solid var(--divider);box-shadow:var(--shadow-float);transform:rotate(1.2deg);max-width:420px;width:100%;justify-self:center}
+.ph-in{border-radius:27px;overflow:hidden;background:#EFEBE6}
+.ph-top{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--n100);border-bottom:1px solid var(--divider)}
+.ph-top .av{width:38px;height:38px;border-radius:50%;background:var(--n300);display:grid;place-items:center;font:600 16px/1 var(--serif);flex:none}
+.ph-top .nm{font-weight:600;font-size:15.5px;line-height:1.25}
+.ph-top .st{font-size:12.5px;color:var(--n600);display:flex;align-items:center;gap:6px}
+.ph-top .st i{width:7px;height:7px;border-radius:50%;background:#6E9B6A}
+.flag{margin-left:auto;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:var(--risk-bg);color:var(--risk);transition:background .4s,color .4s}
+.with .flag{background:var(--a100);color:var(--a700)}
+.ph-body{padding:16px 14px 18px;display:flex;flex-direction:column;gap:9px;min-height:440px}
+.msg{max-width:84%;padding:10px 14px 8px;border-radius:18px;font-size:15px;line-height:1.45;box-shadow:var(--shadow-sm);opacity:0;transform:translateY(8px) scale(.98);transition:opacity .4s ease,transform .5s var(--ease-out)}
+.msg.show{opacity:1;transform:none}
+.msg small{display:block;margin-top:3px;font-size:11px;color:var(--n600);text-align:right}
+.msg.in{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
+.msg.out{align-self:flex-end;background:var(--text);color:var(--n100);border-bottom-right-radius:6px}
+.msg.out small{color:var(--n400)}
+.msg.sys{align-self:center;max-width:94%;display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;box-shadow:none;font-size:12.5px;font-weight:600;line-height:1.35;text-align:center;background:var(--risk-bg);color:var(--risk)}
+.msg.sys .ic{width:13px;height:13px;stroke-width:2.6}
+.msg.sys.good{background:var(--a100);color:var(--a700)}
+.ph-foot{padding:12px 14px;background:var(--n100);border-top:1px solid var(--divider);display:flex;align-items:center;gap:10px}
+.ph-foot span{flex:1;height:38px;border-radius:999px;background:var(--bg);border:1px solid var(--divider);display:flex;align-items:center;padding:0 14px;font-size:13.5px;color:var(--n500)}
+.ph-foot i{width:38px;height:38px;border-radius:50%;background:var(--text);color:var(--n100);display:grid;place-items:center}
+.ph-foot i .ic{width:15px;height:15px}
+
+/* stats + marquee */
+.stats{max-width:1060px;margin:clamp(64px,7vw,96px) auto 0;padding:0 20px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--divider);border-bottom:1px solid var(--divider)}
+.stats-grid > div{padding:28px 20px;text-align:left}
+.stats-grid > div + div{border-left:1px solid var(--divider)}
+.stats .num{font:500 clamp(46px,5.4vw,72px)/1 var(--serif);font-feature-settings:"lnum","tnum"}
+.stats .lab{margin-top:10px;font-size:15px;line-height:1.45;color:var(--n700)}
+@media (max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-grid > div:nth-child(3){border-left:0}.stats-grid > div:nth-child(n+3){border-top:1px solid var(--divider)}}
+.marq{margin-top:40px;display:grid;gap:10px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq-track{display:flex;gap:10px;width:max-content;animation:marq 46s linear infinite}
+.marq-track.rev{animation-direction:reverse;animation-duration:52s}
+.marq-track span{padding:10px 18px;border-radius:999px;border:1px solid var(--divider);background:rgba(248,244,244,.6);font-size:15px;white-space:nowrap}
+.marq-track span:nth-child(3n){background:var(--a100);border-color:var(--a300);color:var(--a800)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* =====================================================================
+   00:01 REAL PROBLEM
+   ===================================================================== */
+.more{display:grid;gap:4px;margin-top:30px}
+.more li{font:500 clamp(24px,2.4vw,30px)/1.25 var(--serif)}
+.more li b{font-weight:600;color:var(--a600);font-style:italic}
+.lock{max-width:360px;width:100%;margin:0 auto;border-radius:34px;padding:22px 16px 26px;background:linear-gradient(170deg,#3A3533,#1F1C1B);color:var(--n100);box-shadow:var(--shadow-float);text-align:center}
+.lock .clk{font:500 64px/1 var(--serif);margin-top:8px;font-feature-settings:"lnum","tnum"}
+.lock .dt{font-size:13px;color:var(--n400);margin-top:6px}
+.lock .un{margin:22px 0 12px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--a300)}
+.notif{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(248,244,244,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:left;margin-top:8px}
+.notif .av{width:34px;height:34px;border-radius:50%;background:var(--n300);color:var(--text);display:grid;place-items:center;font:600 15px/1 var(--serif);flex:none}
+.notif .m{flex:1;font-size:15px;line-height:1.35}
+.notif .m small{display:block;font-size:11.5px;color:var(--n400)}
+.notif .tm{font-size:12px;color:var(--n400)}
+.solve{margin-top:clamp(64px,8vw,104px);padding:clamp(30px,5vw,56px);border-radius:32px;background:var(--dark);color:var(--n100);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px 56px;align-items:center}
+.solve h3{font:500 clamp(32px,3.6vw,48px)/1.12 var(--serif);text-wrap:balance}
+.solve p{margin-top:14px;font-size:18px;line-height:1.7;color:var(--n300)}
+.trio{display:grid;gap:10px}
+.trio div{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;border:1px solid var(--divider-d);font-size:18px;font-weight:600}
+.trio div span{font:500 13px/1 ui-monospace,Menlo,monospace;color:var(--n500)}
+.trio div.us{border-color:var(--a400);background:rgba(225,173,102,.1);color:var(--a200)}
+
+/* =====================================================================
+   00:02 CEILING
+   ===================================================================== */
+.climb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:clamp(48px,6vw,72px)}
+.climb > div{border-radius:24px;border:1px solid var(--divider);background:var(--n100);padding:22px;display:flex;flex-direction:column;justify-content:flex-end}
+.climb .n{font:500 clamp(54px,7vw,92px)/1 var(--serif);font-feature-settings:"lnum","tnum"}
+.climb .l{font-size:14px;color:var(--n700);margin-top:6px}
+.climb .cbar{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+.climb .cbar i{width:14px;height:14px;border-radius:4px;background:var(--a300)}
+.climb .cbar i.r{background:var(--risk);opacity:.75}
+@media (max-width:480px){.climb{gap:8px}.climb > div{padding:16px 12px}.climb .cbar i{width:10px;height:10px}}
+.diffs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;justify-content:center}
+.diffs span{padding:10px 16px;border-radius:999px;border:1px dashed var(--a500);font-size:15px;color:var(--a800);background:rgba(255,243,228,.6)}
+.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-top:20px}
+.day div{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--n100);border:1px solid var(--divider);font-size:16px;font-weight:600}
+.day div span{font:500 12px/1 ui-monospace,Menlo,monospace;color:var(--n500);min-width:46px}
+
+/* 00:03 */
+.cares{display:grid;gap:10px;margin-top:8px}
+.cares li{display:flex;align-items:center;gap:18px;padding:20px 24px;border-radius:22px;background:var(--n100);border:1px solid var(--divider);font:500 clamp(24px,2.4vw,30px)/1.25 var(--serif)}
+.cares li .ok{width:34px;height:34px}
+
+/* 00:04 INTRO (dark) */
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:clamp(48px,6vw,72px)}
+.steps3 > div{padding:30px;border-radius:28px;border:1px solid var(--divider-d)}
+.steps3 > div:last-child{border-color:var(--a400);background:rgba(225,173,102,.08)}
+.steps3 .k{font:500 13px/1 ui-monospace,Menlo,monospace;color:var(--a400)}
+.steps3 .t{font:500 clamp(28px,2.8vw,36px)/1.18 var(--serif);margin-top:18px}
+.nots{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;margin-top:44px}
+.nots span{font:500 clamp(24px,2.6vw,32px)/1.2 var(--serif);color:var(--n400);text-decoration:line-through;text-decoration-color:var(--a400);text-decoration-thickness:2px}
+
+/* =====================================================================
+   WHITE-LABEL
+   ===================================================================== */
+.wl-sec{background:linear-gradient(180deg,var(--bg),var(--a100) 140%)}
+.wl-badge{display:inline-flex;align-items:center;gap:12px;padding:10px 20px 10px 10px;border-radius:999px;background:var(--text);color:var(--n100);font-size:14px;font-weight:600;letter-spacing:.02em;text-align:left}
+.wl-badge b{display:grid;place-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--a400);color:var(--n900);font:600 15px/1 var(--body);flex:none}
+.curtain{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:stretch;margin-top:clamp(52px,6vw,80px)}
+.curtain .side{border-radius:30px;padding:clamp(22px,3vw,32px);border:1px solid var(--divider);background:var(--n100)}
+.curtain .side.back{background:var(--dark);color:var(--n100);border-color:var(--dark)}
+.curtain .line{position:relative;display:grid;place-items:center}
+.curtain .line::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--a500)}
+.curtain .line span{position:relative;z-index:1;padding:12px 8px;border-radius:999px;background:var(--a200);color:var(--a800);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media (max-width:860px){
+  .curtain{grid-template-columns:1fr}
+  .curtain .line{height:64px}
+  .curtain .line::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed var(--a500)}
+  .curtain .line span{writing-mode:horizontal-tb;transform:none;padding:8px 14px}
+}
+.mail{margin-top:18px;border-radius:20px;border:1px solid var(--divider);background:#fff;overflow:hidden}
+.mail .hd{padding:14px 18px;border-bottom:1px solid var(--divider);font-size:13.5px;line-height:1.6;color:var(--n700)}
+.mail .hd b{color:var(--text);font-weight:600}
+.mail .bd{padding:16px 18px;font-size:15.5px;line-height:1.6}
+.files{display:grid;gap:6px;margin-top:14px}
+.files div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--bg);font:500 12.5px/1.3 ui-monospace,Menlo,monospace;color:var(--n800);min-width:0}
+.files div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .ic{width:15px;height:15px;color:var(--a600)}
+.files em{margin-left:auto;font-style:normal;color:var(--n500)}
+.sign{margin-top:14px;font-size:14.5px;color:var(--n700)}
+.sign b{display:block;color:var(--text);font-weight:600}
+.pipe{display:grid;gap:8px;margin-top:18px}
+.pipe div{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;border:1px solid var(--divider-d);font-size:15.5px;line-height:1.35}
+.pipe div .ic{width:17px;height:17px;color:var(--a400)}
+.pipe div em{margin-left:auto;font-style:normal;font-size:12px;color:var(--n500);white-space:nowrap;padding-left:8px}
+.pipe div.last{border-color:var(--a400);background:rgba(225,173,102,.1);color:var(--a200)}
+.wl-tabs-wrap{margin-top:clamp(56px,7vw,88px)}
+.wl-panel{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px clamp(32px,5vw,64px);align-items:center}
+.wl-panel .k{font:500 12.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--a700)}
+.wl-panel h3{font:500 clamp(32px,3.8vw,52px)/1.1 var(--serif);margin-top:16px;text-wrap:balance}
+.wl-panel p.d{margin-top:16px}
+.spread{border-radius:24px;border:1px solid var(--divider);background:var(--bg);padding:8px 22px}
+.spread .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--divider);font-size:16px}
+.spread .row:last-child{border-bottom:0}
+.spread .row b{font:500 30px/1 var(--serif);font-feature-settings:"lnum","tnum"}
+.spread .row.keep b{color:var(--a600);font-size:40px}
+.focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:clamp(48px,6vw,72px)}
+.focus > div{padding:28px;border-radius:28px;border:1px solid var(--divider);background:var(--n100)}
+.focus > div.us{background:var(--text);color:var(--n100);border-color:var(--text)}
+.focus .big{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font:500 clamp(30px,3.2vw,42px)/1.15 var(--serif)}
+.focus > div.us .big{color:var(--a300)}
+.nos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:32px}
+.nos span{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:var(--n100);border:1px solid var(--divider);font-size:15.5px;font-weight:600}
+.nos .ic{width:14px;height:14px;color:var(--risk);stroke-width:2.8}
+
+/* workflow */
+.flow{position:relative;margin-top:clamp(56px,7vw,88px)}
+.flow-desk{display:block}.flow-mob{display:none}
+@media (max-width:860px){.flow-desk{display:none}.flow-mob{display:block}}
+.flow-line{position:absolute;left:10%;right:10%;top:36px;height:2px;background:var(--divider)}
+.flow-line i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--accent)}
+.flow-steps{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.node{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto;background:var(--bg);color:var(--a700);border:1px solid var(--a400);box-shadow:0 0 0 8px var(--bg)}
+.sec-surface .node{background:var(--surface);box-shadow:0 0 0 8px var(--surface)}
+.node .ic{width:26px;height:26px;stroke-width:1.7}
+.node.last{background:var(--text);color:var(--n100);border-color:var(--text)}
+.fstep{text-align:center}
+.fstep .k{font:500 12px/1 ui-monospace,Menlo,monospace;color:var(--n600);margin-top:22px}
+.fstep .t{font:600 clamp(22px,2.1vw,28px)/1.2 var(--serif);margin-top:8px}
+.fstep .d{font-size:15px;line-height:1.6;color:var(--n700);margin-top:8px}
+.vflow{position:relative;display:grid;gap:22px}
+.vflow-line{position:absolute;left:28px;top:28px;bottom:28px;width:2px;background:var(--divider)}
+.vflow-line i{display:block;width:100%;height:calc(var(--p,0)*100%);background:var(--accent)}
+.vstep{position:relative;display:flex;align-items:flex-start;gap:18px}
+.vstep .node{width:56px;height:56px;margin:0;font:500 22px/1 var(--serif);flex:none}
+.sec-surface .vstep .node{box-shadow:0 0 0 6px var(--surface)}
+.vstep .t{font:600 26px/1.2 var(--serif);margin-top:2px}
+.vstep .d{font-size:16px;line-height:1.6;color:var(--n700);margin-top:4px}
+
+/* difference */
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:clamp(48px,6vw,72px)}
+.ask{padding:clamp(28px,4vw,44px);border-radius:30px;border:1px dashed var(--n400);background:transparent}
+.ask.us{border:1px solid var(--a400);background:var(--n100);box-shadow:0 0 0 6px rgba(182,130,53,.07)}
+.ask q{display:block;margin-top:18px;font:500 clamp(28px,3vw,40px)/1.2 var(--serif);quotes:"\201C" "\201D"}
+.ask.us q{color:var(--a700)}
+
+/* tracks */
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:clamp(48px,6vw,72px)}
+.track{display:flex;flex-direction:column;padding:clamp(26px,3vw,34px);border-radius:30px;background:var(--n100);border:1px solid var(--divider)}
+.track .k{font:500 12.5px/1 ui-monospace,Menlo,monospace;color:var(--a700);letter-spacing:.06em}
+.track h3{font:600 clamp(30px,3vw,38px)/1.15 var(--serif);margin:14px 0 22px}
+.track .chips .chip{background:var(--bg)}
+.track.c{background:var(--dark);color:var(--n100);border-color:var(--dark)}
+.track.c .k{color:var(--a400)}
+.track.c .chips .chip{background:rgba(248,244,244,.05);border-color:var(--divider-d);color:var(--n200)}
+.track.c .chip .ic{color:var(--a400)}
+
+/* =====================================================================
+   WORK + SWIPE DECK
+   ===================================================================== */
+.work-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(48px,6vw,88px);align-items:center}
+@media (max-width:940px){.work-grid{grid-template-columns:1fr}}
+#work{overflow-x:clip}
+.stat{display:flex;align-items:center;gap:18px;margin-top:36px;padding-top:26px;border-top:1px solid var(--divider)}
+.stat .n{font:500 clamp(60px,7.4vw,96px)/1 var(--serif);font-feature-settings:"lnum","tnum"}
+.stat .l{font-size:clamp(17px,1.6vw,20px);font-weight:600;line-height:1.35}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.cat{padding:18px 20px;border-radius:20px;border:1px solid var(--divider);background:rgba(248,244,244,.6)}
+.cat .t{font:600 24px/1.2 var(--serif);margin-top:4px}
+.cat .d{font-size:14.5px;line-height:1.55;color:var(--n700);margin-top:6px}
+.deck-col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.segs{display:flex;gap:5px;width:100%;margin:26px 0 22px}
+.segs span{flex:1;height:3px;border-radius:3px;background:var(--n300);overflow:hidden}
+.segs span i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit}
+.deck-pane{width:100%;display:flex;flex-direction:column;align-items:center}
+.deck-pane[hidden]{display:none}
+.deck-pane.short .deck,.deck-pane.short .segs{max-width:clamp(230px,calc((100svh - 330px) * .5625),330px)}
+.deck-pane.long .deck,.deck-pane.long .segs{max-width:min(540px,calc((100svh - 330px) * 1.5))}
+.deck{position:relative;width:100%;outline:none;margin-bottom:34px}
+.deck:focus-visible{outline:2px solid var(--accent);outline-offset:12px;border-radius:30px}
+.ghost{visibility:hidden;pointer-events:none}
+.scard{position:absolute;inset:0;display:flex;flex-direction:column;padding:7px;border-radius:30px;background:var(--n100);border:1px solid var(--divider);
+  box-shadow:var(--shadow-float);touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform;transition:transform .55s var(--ease),opacity .45s ease}
+.scard[data-depth="0"]{cursor:grab}
+.scard.grabbing{cursor:grabbing}
+.ghost.scard{position:relative;inset:auto}
+.smedia{position:relative;border-radius:24px;overflow:hidden;background:var(--n200);container-type:inline-size}
+.short .smedia{aspect-ratio:9/16}
+.long .smedia{aspect-ratio:16/9}
+.media-layer{position:absolute;inset:0;transition:opacity .45s ease}
+.media-layer video,.media-layer img{width:100%;height:100%;object-fit:cover}
+.raw-layer{opacity:0}
+.scard.is-raw .raw-layer{opacity:1}
+.scard.is-raw .fin-layer{opacity:0}
+.stamp{position:absolute;top:18%;z-index:5;padding:6px 14px;border-radius:10px;border:3px solid;font:700 clamp(18px,6cqw,30px)/1 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:0;pointer-events:none;background:rgba(248,244,244,.82)}
+.stamp.like{left:7%;transform:rotate(-14deg);color:var(--a700);border-color:var(--a500)}
+.stamp.nope{right:7%;transform:rotate(14deg);color:var(--n800);border-color:var(--n700)}
+.long .stamp{top:12%}
+.vtoggle{position:absolute;top:12px;left:0;right:0;z-index:4;display:flex;justify-content:center;pointer-events:none}
+.long .vtoggle{justify-content:flex-start;padding-left:12px}
+.vtoggle div{display:flex;gap:2px;padding:3px;border-radius:999px;pointer-events:auto;background:rgba(45,43,43,.5);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid rgba(248,244,244,.25)}
+.vtoggle button{border:0;cursor:pointer;white-space:nowrap;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.2;background:transparent;color:var(--n100);transition:background .25s,color .25s}
+.vtoggle button[aria-pressed="true"]{background:var(--n100);color:var(--text)}
+.gplay{position:absolute;right:14px;bottom:14px;z-index:4;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+  background:rgba(248,244,244,.42);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid rgba(248,244,244,.7);color:#fff}
+.gplay .ic{width:20px;height:20px;margin-left:2px}
+.long .gplay{width:46px;height:46px;right:12px;bottom:auto;top:12px}
+.has-video .gplay{display:none}
+.sfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 14px 10px}
+.sfoot .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--n600);line-height:1.5}
+.sfoot .t{font:600 27px/1.18 var(--serif);margin-top:4px}
+.sfoot .pos{font-size:13.5px;color:var(--n600);font-feature-settings:"tnum";padding-bottom:5px;white-space:nowrap}
+.dial{display:flex;align-items:center;justify-content:center;gap:16px}
+.rb{display:grid;place-items:center;border-radius:50%;cursor:pointer;border:1px solid var(--divider);background:rgba(248,244,244,.75);color:var(--text);box-shadow:var(--shadow-sm);transition:transform .2s var(--ease),border-color .2s,background .2s}
+.rb:hover{border-color:var(--a400)}
+.rb:active{transform:scale(.9)}
+.rb.s{width:44px;height:44px}.rb.s .ic{width:17px;height:17px}
+.rb.m{width:60px;height:60px}.rb.m .ic{width:22px;height:22px}
+.rb.love{background:var(--text);color:var(--n100);border-color:var(--text);box-shadow:var(--shadow-md)}
+.rb.love:hover{background:var(--n800)}
+.hint{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:15.5px;font-weight:600;line-height:1.4;color:var(--n800);text-align:center}
+.hint .e{display:inline-block;font-size:24px;line-height:1}
+.hint .e.l{animation:nudgeL 1.6s ease-in-out infinite}
+.hint .e.r{animation:nudgeR 1.6s ease-in-out infinite}
+@keyframes nudgeL{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(-8px) rotate(-8deg)}}
+@keyframes nudgeR{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(8px) rotate(8deg)}}
+.auto{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--n600);padding:6px 10px;border-radius:999px}
+.auto:hover{color:var(--text);background:rgba(45,43,43,.05)}
+.auto .ic{width:14px;height:14px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:clamp(56px,7vw,88px)}
+.quote{padding:30px;border-radius:28px;background:var(--n100);border:1px solid var(--divider);margin:0}
+.quote p{font:500 clamp(22px,2.1vw,26px)/1.35 var(--serif)}
+.quote .who{margin-top:20px;font-size:14.5px;color:var(--n700)}
+.quote .who b{display:block;color:var(--text);font-weight:600}
+/* placeholder art */
+.art{position:absolute;inset:0;overflow:hidden;background:var(--g)}
+.art.t-gold{--g:radial-gradient(120% 85% at 28% 12%,#FFE9CC 0%,#F2BE7C 42%,#B57C33 80%,#7D5411 100%);--sil:rgba(36,28,20,.86)}
+.art.t-sand{--g:radial-gradient(120% 85% at 72% 10%,#FFF3E4 0%,#EBCB9C 45%,#A88148 82%,#6E5124 100%);--sil:rgba(40,32,24,.84)}
+.art.t-stone{--g:radial-gradient(120% 85% at 30% 10%,#FBF8F8 0%,#D9D3D0 45%,#A39C99 80%,#6A6462 100%);--sil:rgba(38,35,34,.86)}
+.art.t-dark{--g:radial-gradient(120% 85% at 30% 10%,#6B6260 0%,#3A3433 45%,#231F1E 85%,#161413 100%);--sil:rgba(248,236,220,.2)}
+.art.t-rose{--g:radial-gradient(120% 85% at 70% 12%,#FCEFE6 0%,#E3BFA7 45%,#A97B62 82%,#6B4A3A 100%);--sil:rgba(42,30,26,.85)}
+.art .glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;top:-12%;right:-18%;background:radial-gradient(closest-side,rgba(255,255,255,.55),transparent)}
+.art svg.sil{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;fill:var(--sil)}
+.raw-layer .art{filter:grayscale(.9) contrast(.86) brightness(1.04)}
+.rec{position:absolute;left:7cqw;bottom:6cqw;z-index:2;display:flex;align-items:center;gap:1.8cqw;font:600 3.6cqw/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:rgba(255,255,255,.92)}
+.rec i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#e45a4a}
+.frame-guides{position:absolute;inset:6cqw;border:1px solid rgba(255,255,255,.35);border-radius:3cqw;pointer-events:none}
+.cap{position:absolute;left:7%;right:7%;bottom:22%;text-align:center;z-index:2;font:700 8.4cqw/1.22 var(--body);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.cap b{display:inline-block;margin-top:1.4cqw;padding:.08em .32em;border-radius:1.4cqw;background:var(--a300);color:var(--a900);text-shadow:none}
+.mg{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+.mg i{position:absolute;border-radius:50%;border:.8cqw solid rgba(255,255,255,.7)}
+.mg i:nth-child(1){width:40cqw;height:40cqw}.mg i:nth-child(2){width:62cqw;height:62cqw;border-color:rgba(125,84,17,.55);border-style:dashed}
+.mg b{font:600 16cqw/1 var(--serif);color:#fff;z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.mg small{position:absolute;bottom:30%;font:700 4.4cqw/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--a900);background:var(--a300);padding:1.4cqw 3cqw;border-radius:1.4cqw}
+.bar{position:absolute;left:6cqw;right:6cqw;bottom:6cqw;height:1.2cqw;border-radius:1cqw;background:rgba(255,255,255,.35);overflow:hidden;z-index:2}
+.bar span{display:block;height:100%;width:42%;background:#fff;border-radius:inherit}
+.lower{position:absolute;left:5cqw;bottom:9cqw;z-index:2;display:flex;align-items:stretch;gap:1.6cqw;max-width:70%}
+.lower i{width:.8cqw;border-radius:1cqw;background:var(--a300)}
+.lower div{padding:1.4cqw 2.4cqw;border-radius:1.2cqw;background:rgba(32,31,29,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff}
+.lower .a{font:600 3.6cqw/1.2 var(--serif)}
+.lower .b{font:500 2cqw/1.3 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--a200);margin-top:.4cqw}
+.chap{position:absolute;left:5cqw;right:5cqw;bottom:4.2cqw;height:.9cqw;display:flex;gap:.6cqw;z-index:2}
+.chap span{flex:1;border-radius:1cqw;background:rgba(255,255,255,.35)}
+.chap span.f{background:#fff}
+.chap span.h{background:linear-gradient(90deg,#fff 55%,rgba(255,255,255,.35) 55%)}
+
+/* 00:10 capacity */
+.asks-up{display:grid;gap:12px;max-width:560px}
+.bub{max-width:100%;padding:16px 20px;border-radius:22px 22px 22px 6px;background:var(--n100);border:1px solid var(--divider);box-shadow:var(--shadow-sm);font-size:17px;line-height:1.5}
+.bub b{font:600 26px/1.15 var(--serif);display:block;margin-bottom:2px}
+.bub:nth-child(2){margin-left:24px}.bub:nth-child(3){margin-left:48px;border-color:var(--a400);background:var(--a100)}
+.think{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:clamp(48px,6vw,72px)}
+.think > div{padding:clamp(28px,4vw,40px);border-radius:30px;border:1px dashed var(--n400)}
+.think > div.us{border:1px solid var(--a400);background:var(--n100)}
+.think q{display:block;margin-top:16px;font:500 clamp(28px,3vw,40px)/1.2 var(--serif);quotes:"\201C" "\201D"}
+.think > div.us q{color:var(--a700)}
+
+/* 00:11 commodity */
+.tags-x{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:36px}
+.tags-x span{padding:12px 20px;border-radius:14px;border:1px dashed var(--divider-d);font:500 22px/1 var(--serif);color:var(--n500);text-decoration:line-through;text-decoration-color:var(--a400)}
+.engine{margin:clamp(48px,6vw,72px) auto 0;max-width:780px;padding:clamp(30px,5vw,52px);border-radius:32px;border:1px solid var(--a400);background:rgba(225,173,102,.08);text-align:center}
+.engine p.h{font:500 clamp(32px,4vw,52px)/1.12 var(--serif);margin-top:16px;text-wrap:balance}
+
+/* 00:12 split */
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:clamp(48px,6vw,72px)}
+.split > div{padding:clamp(28px,4vw,44px);border-radius:32px;background:var(--n100);border:1px solid var(--divider)}
+.split > div.us{background:var(--dark);color:var(--n100);border-color:var(--dark)}
+.split h3{font:500 clamp(34px,3.6vw,48px)/1.1 var(--serif);display:flex;align-items:center;gap:14px}
+.split h3 .badge{width:46px;height:46px;font-size:15px}
+.split > div:not(.us) h3 .badge{background:var(--a300);color:var(--a900)}
+.split ul{display:grid;gap:4px;margin-top:22px}
+.split li{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--divider);font-size:clamp(18px,1.7vw,20px);font-weight:600}
+.split > div.us li{border-color:var(--divider-d)}
+.split li:last-child{border-bottom:0}
+.split li .ic{color:var(--a600);width:18px;height:18px}
+.split > div.us li .ic{color:var(--a400)}
+
+/* 00:13 margins */
+.stack{display:grid;gap:8px;margin-top:26px}
+.stack li{display:flex;align-items:center;gap:12px;font:500 clamp(24px,2.4vw,30px)/1.25 var(--serif)}
+.stack li b{color:var(--a600);font-weight:600}
+.say{margin-top:30px;display:grid;gap:10px}
+.say div{padding:16px 20px;border-radius:18px;font-size:17px;line-height:1.5}
+.say .bad{border:1px dashed var(--n400);color:var(--n700)}
+.say .bad s{text-decoration-color:var(--risk)}
+.say .good{background:var(--text);color:var(--n100);font-weight:600}
+.est{padding:clamp(24px,3.6vw,40px);border-radius:32px;background:var(--n100);border:1px solid var(--divider);box-shadow:var(--shadow-lg)}
+.est-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.est-h .t{font:600 clamp(26px,2.6vw,32px)/1.15 var(--serif)}
+.est-h .s{font-size:13px;color:var(--n600);white-space:nowrap}
+.fld{margin-top:26px}
+.fld label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600}
+.fld label output{font:500 30px/1 var(--serif);font-feature-settings:"lnum","tnum"}
+.fld input[type=range]{width:100%;margin-top:14px;accent-color:var(--accent);height:28px;cursor:pointer}
+.est-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;margin-top:28px;background:var(--n200)}
+.est-bar i{display:block;height:100%;transition:width .4s var(--ease)}
+.est-bar .pr{background:var(--n400)}
+.est-bar .kp{background:repeating-linear-gradient(135deg,var(--a400) 0 10px,var(--a300) 10px 20px)}
+.est-out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.est-out > div{padding:18px;border-radius:20px;border:1px solid var(--divider)}
+.est-out > div.kp{border-color:var(--a400);background:var(--a100)}
+.est-out .v{font:500 clamp(34px,4vw,50px)/1 var(--serif);margin-top:8px;font-feature-settings:"lnum","tnum"}
+.est-out .kp .v{color:var(--a700)}
+.est-note{margin-top:18px;font-size:13.5px;line-height:1.55;color:var(--n600)}
+.est-warn{display:none;margin-top:12px;font-size:14px;font-weight:600;color:var(--risk)}
+.est.neg .est-warn{display:block}
+.est.neg .est-out .kp .v{color:var(--risk)}
+
+/* 00:14 modes */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:clamp(48px,6vw,72px)}
+.mode{padding:24px;border-radius:24px;background:var(--n100);border:1px solid var(--divider);display:flex;flex-direction:column;gap:12px;transition:border-color .3s,transform .3s var(--ease)}
+.mode:hover{border-color:var(--a400);transform:translateY(-2px)}
+.mode .k{font:500 12px/1 ui-monospace,Menlo,monospace;color:var(--a700);letter-spacing:.06em}
+.mode h3{font:600 27px/1.15 var(--serif)}
+.mode p{font-size:15.5px;line-height:1.6;color:var(--n700)}
+.mode.wl{background:var(--text);color:var(--n100);border-color:var(--text)}
+.mode.wl p{color:var(--n300)}
+.mode.wl .k{color:var(--a400)}
+.qa2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+.qa2 > div{padding:clamp(26px,3.6vw,40px);border-radius:30px;background:var(--n100);border:1px solid var(--divider)}
+.qa2 h3{font:500 clamp(28px,2.8vw,36px)/1.15 var(--serif)}
+.qa2 .sm{margin-top:8px;font-size:17px;color:var(--n700);line-height:1.6}
+.qa2 .chips{margin-top:22px}
+.qa2 .chip{background:var(--bg)}
+.loop{display:grid;gap:8px;margin-top:22px}
+.loop div{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg);font-size:16px;font-weight:600}
+.loop div span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--a200);color:var(--a800);font:600 13px/1 var(--body);flex:none}
+.cta-band{margin-top:clamp(48px,6vw,72px);padding:clamp(28px,4vw,44px);border-radius:32px;background:var(--dark);color:var(--n100);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px 40px}
+.cta-band p{font:500 clamp(28px,3.2vw,42px)/1.15 var(--serif);max-width:640px;text-wrap:balance}
+.cta-band p em{font-style:italic;color:var(--a400)}
+
+/* 00:15 models */
+.models{display:grid;gap:16px;margin-top:clamp(48px,6vw,72px)}
+.model{padding:clamp(24px,3.4vw,36px);border-radius:30px;border:1px dashed var(--n400)}
+.model.us{border:1px solid var(--a400);background:var(--n100);box-shadow:0 0 0 6px rgba(182,130,53,.07)}
+.model .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.model .top b{font:600 clamp(24px,2.4vw,30px)/1.2 var(--serif)}
+.model .pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.model .pills .p{padding:11px 18px;border-radius:999px;font-size:16px;font-weight:600;border:1px dashed var(--n400);color:var(--n700)}
+.model .pills .a{color:var(--n500)}
+.model.us .pills .p{border:1px solid var(--a400);color:var(--a800);background:var(--a100)}
+.model.us .pills .p.fill{background:var(--text);color:var(--n100);border-color:var(--text)}
+.model.us .pills .a{color:var(--a600)}
+.reco{padding:5px 12px;border-radius:999px;background:var(--a400);color:var(--n900);font-size:12px;font-weight:600}
+
+/* 00:16 who */
+.who-panel{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px clamp(32px,5vw,64px);align-items:end;min-height:300px}
+.who-panel .k{font:500 12.5px/1 ui-monospace,Menlo,monospace;color:var(--a700);letter-spacing:.06em}
+.who-panel h3{font:500 clamp(34px,4.2vw,56px)/1.1 var(--serif);margin-top:18px;text-wrap:balance}
+.who-panel .res{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:12px 18px;border-radius:999px;background:var(--text);color:var(--n100);font-size:15.5px;font-weight:600;line-height:1.35}
+.who-panel .res .ic{width:16px;height:16px;color:var(--a400)}
+
+/* 00:17 fit */
+.fit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:clamp(48px,6vw,72px)}
+.fit > div{padding:clamp(28px,4vw,44px);border-radius:32px;border:1px solid var(--divider);background:var(--n100)}
+.fit > div.yes{border-color:var(--a400);background:var(--a100)}
+.fit h3{font:500 clamp(28px,2.8vw,36px)/1.15 var(--serif);margin-bottom:24px}
+
+/* 00:18 story */
+.story{max-width:760px;margin:clamp(48px,6vw,72px) auto 0;position:relative;display:grid;gap:12px}
+.story::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:var(--divider-d)}
+.story li{position:relative;display:flex;gap:18px;align-items:center;font-size:clamp(18px,1.7vw,21px);line-height:1.5}
+.story li i{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--dark);border:1px solid var(--divider-d);font:500 13px/1 ui-monospace,Menlo,monospace;color:var(--n400);font-style:normal}
+.story li.bad i{border-color:var(--risk);color:#E6A593}
+.story li.good i{border-color:var(--a400);color:var(--a300)}
+.dark .think > div{border-color:var(--divider-d)}
+.dark .think > div.us{background:rgba(225,173,102,.08);border-color:var(--a400)}
+.dark .think > div.us q{color:var(--a300)}
+
+/* 00:19 boring */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chain span{padding:13px 20px;border-radius:999px;border:1px solid var(--divider);background:var(--n100);font-size:16.5px;font-weight:600}
+.chain span.us{background:var(--text);color:var(--n100);border-color:var(--text)}
+.chain span.end{background:var(--a300);border-color:var(--a400);color:var(--a900)}
+.chain .a{color:var(--a600);font-size:20px;padding:0;border:0;background:none}
+.gets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:clamp(48px,6vw,72px)}
+.gets > div{padding:26px;border-radius:26px;background:var(--n100);border:1px solid var(--divider)}
+.gets .w{font-size:14.5px;color:var(--n700)}
+.gets .o{font:500 clamp(30px,2.8vw,38px)/1.15 var(--serif);margin-top:6px}
+.gets > div:last-child{background:var(--dark);color:var(--n100);border-color:var(--dark)}
+.gets > div:last-child .w{color:var(--n400)}
+.gets > div:last-child .o{color:var(--a300)}
+
+/* 00:20 why */
+.why{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.why span{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;background:var(--n100);border:1px solid var(--divider);font:500 clamp(22px,2.2vw,28px)/1.1 var(--serif)}
+.why span .ic{width:16px;height:16px;color:var(--a600);stroke-width:2.6}
+
+/* 00:21 pricing */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:clamp(48px,6vw,72px)}
+.price .big{display:flex;align-items:baseline;gap:6px;margin-top:10px}
+.price .big sup{font:500 clamp(40px,4vw,56px)/1 var(--serif);align-self:flex-start;margin-top:.35em}
+.price .big b{font:500 clamp(120px,15vw,190px)/.88 var(--serif);letter-spacing:-.02em;font-feature-settings:"lnum","tnum"}
+.price .per{margin-top:14px;font-size:19px;font-weight:600}
+.factors{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px;margin-top:6px}
+.factors span{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;line-height:1.35}
+.factors .ic{width:14px;height:14px;color:var(--a600);stroke-width:2.6}
+.price-dark{display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:clamp(28px,5vw,56px);border-radius:32px;background:var(--dark);color:var(--n100)}
+.price-dark h3{font:500 clamp(34px,4vw,52px)/1.1 var(--serif);text-wrap:balance}
+
+/* 00:22 plan form */
+.plan-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,80px);align-items:start}
+@media (max-width:940px){.plan-grid{grid-template-columns:1fr}}
+.pts{display:grid;gap:10px;margin-top:32px}
+.pts li{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:20px;border:1px solid var(--divider-d);font-size:17.5px;line-height:1.55}
+.pts li span{font:500 13px/1.6 ui-monospace,Menlo,monospace;color:var(--a400);flex:none}
+.pts li:last-child{border-color:var(--a400);background:rgba(225,173,102,.08)}
+.form{padding:clamp(22px,3.4vw,36px);border-radius:32px;background:var(--bg);color:var(--text);box-shadow:0 50px 100px -40px #000}
+.form-h .t{display:block;font:600 clamp(28px,2.8vw,34px)/1.15 var(--serif)}
+.form-h .s{display:block;margin-top:6px;font-size:14px;color:var(--n600)}
+.f-prog{height:3px;background:var(--n300);border-radius:3px;margin:18px 0 24px;overflow:hidden}
+.f-prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .5s var(--ease)}
+.q{margin-top:22px}
+.q:first-of-type{margin-top:0}
+.ql{display:block;font-size:14.5px;font-weight:600;margin-bottom:10px}
+.ql span{font:500 12px/1 ui-monospace,Menlo,monospace;color:var(--a700);margin-right:6px}
+.ql em{font-style:normal;font-weight:400;color:var(--n600)}
+.field{height:52px;width:100%;padding:0 18px;border-radius:16px;border:1px solid var(--divider);background:var(--n100);font:400 16px var(--body);color:var(--text)}
+textarea.field{height:96px;padding:14px 18px;resize:vertical;line-height:1.5}
+.field:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px rgba(182,130,53,.18)}
+.field.err{border-color:var(--risk);box-shadow:0 0 0 4px rgba(169,84,63,.14)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt-b{border:1px solid var(--divider);background:transparent;cursor:pointer;color:var(--text);transition:all .25s;border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:600;line-height:1.25}
+.opt-b:hover{border-color:var(--n500)}
+.opt-b:active{transform:scale(.96)}
+.opt-b[aria-pressed="true"]{background:var(--text);color:var(--n100);border-color:var(--text)}
+.opts.err .opt-b{border-color:var(--risk)}
+.opts.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt-b.day{border-radius:16px;padding:10px 2px;font-feature-settings:"tnum"}
+.opt-b.day small{display:block;font-size:12px;font-weight:500;opacity:.75}
+.opt-b.day b{display:block;font:500 24px/1.15 var(--serif)}
+.opts.times .opt-b{padding:10px 4px}
+.f-err{display:none;margin-top:14px;font-size:14px;font-weight:600;color:var(--risk)}
+.f-err.show{display:block}
+.f-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+@media (max-width:520px){.f-btns{grid-template-columns:1fr}}
+.f-btns .btn{width:100%;padding:0 18px}
+.f-note{margin-top:14px;text-align:center;font-size:13.5px;color:var(--n600)}
+.sched{display:none;margin-top:22px;padding-top:22px;border-top:1px solid var(--divider)}
+.sched.show{display:block}
+.done{text-align:center;padding:30px 8px}
+.done .ring{width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--a100);color:var(--a700)}
+.done .ring .ic{width:32px;height:32px;stroke-width:2}
+.done h3{font:500 42px/1.1 var(--serif);margin-top:22px}
+.done p{margin-top:10px;font-size:16.5px;color:var(--n700)}
+
+/* FAQ */
+.faq{margin-top:clamp(40px,5vw,64px);display:grid;gap:10px}
+.qa{border-radius:22px;border:1px solid var(--divider);background:rgba(243,242,242,.55);transition:background .3s}
+.qa.open{background:var(--bg)}
+.qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;background:none;border:0;cursor:pointer;text-align:left;font-size:clamp(17px,1.6vw,19px);font-weight:600;line-height:1.45;color:var(--text)}
+.qa .pm{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--n200);transition:transform .45s var(--ease),background .3s,color .3s}
+.qa .pm .ic{width:14px;height:14px;stroke-width:2.6}
+.qa.open .pm{transform:rotate(45deg);background:var(--text);color:var(--n100)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans > div{overflow:hidden}
+.qa .ans p{padding:0 72px 24px 24px;font-size:17px;line-height:1.75;color:var(--n700)}
+.qa .ans b{color:var(--text);font-weight:600}
+@media (max-width:560px){.qa .ans p{padding-right:24px}}
+
+/* final */
+.keep{display:grid;gap:6px;margin:clamp(40px,5vw,56px) auto 0;width:fit-content;max-width:100%;text-align:left}
+.keep li{font:500 clamp(24px,2.6vw,32px)/1.3 var(--serif);color:var(--n400)}
+.dark .strike.in li span.t{text-decoration-color:var(--a400)}
+.tag3{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 30px;margin-top:22px;font:500 clamp(40px,5.4vw,72px)/1.1 var(--serif)}
+.tag3 span:nth-child(2){font-style:italic;color:var(--a400)}
+footer{padding:44px 0 130px;background:var(--dark);border-top:1px solid var(--divider-d)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;font-size:14px;color:var(--n500)}
+footer .fb{font:600 22px/1.2 var(--serif);color:var(--n100)}
+footer .fl{display:flex;gap:8px}
+
+/* sticky */
+.sticky{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:70;display:flex;justify-content:center;padding:0 12px;pointer-events:none;transform:translateY(160%);opacity:0;transition:transform .6s var(--ease),opacity .4s ease}
+.sticky.show{transform:none;opacity:1}
+.sticky .in{pointer-events:auto;width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 22px;border-radius:999px;
+  background:rgba(248,244,244,.62);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgba(248,244,244,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 50px -14px rgba(45,43,43,.45)}
+.sticky:not(.show) .in{pointer-events:none}
+.sticky .l1{font-size:12.5px;color:var(--n700);white-space:nowrap;line-height:1.3}
+.sticky .l2{font:600 21px/1.2 var(--serif);white-space:nowrap}
+.sticky .acts{display:flex;gap:6px}
+.sticky .btn{height:48px;padding:0 20px;font-size:15.5px}
+.sticky .wa{width:48px;height:48px;padding:0;border-radius:50%;background:var(--n100);color:var(--text);border:1px solid var(--divider);box-shadow:none}
+@media (max-width:420px){.sticky .in{padding-left:16px}.sticky .btn{padding:0 14px;font-size:14.5px}.sticky .l2{font-size:18px}.sticky .l1{font-size:11.5px}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js [data-reveal]{opacity:1;transform:none}
+  .msg{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-playo" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 11 5 3-5 3v-6Z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+</svg>
+
+<!-- NAV -->
+<div class="nav-shell">
+  <header class="nav">
+    <a href="#top" class="brand" aria-label="LBB home"><span class="badge">LBB</span><span class="brand-name">LetsBuildBrand</span></a>
+    <div class="nav-right">
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#white-label" class="wl">100% White-Label</a><a href="#how">How it works</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+      </nav>
+      <a href="#plan" class="btn btn-sm js-plan">Book a call</a>
+    </div>
+  </header>
+</div>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="prehook" data-reveal><span class="av">You</span><p>Closed a new client... and your first thought was <b>“who's going to edit all this?”</b></p></div>
+    <h1 class="display" data-reveal style="transition-delay:80ms">
+      <span class="l"><span class="verb on">Launch</span>, <span class="verb">scale</span> &amp; <span class="verb">build</span></span>
+      <span class="l">your <span class="rot" id="rot" aria-hidden="true"><span class="sizer">Agency</span><span class="w on">Agency</span><span class="w">Videography</span><span class="w">Coaching</span></span><span class="sr">Agency, Videography or Coaching</span></span>
+      <span class="l3">empire past $200K/month.</span>
+    </h1>
+    <p class="lead sub" data-reveal style="transition-delay:160ms">With an army of professional video editors that <span class="mark" style="font-weight:600">edit, deliver &amp; retain your clients.</span> Without you.</p>
+    <ul class="stops" data-reveal style="transition-delay:220ms">
+      <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span><span><b>Stop</b> searching for new editors for every new client.</span></li>
+      <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span><span><b>Stop</b> being the bottleneck in your own business.</span></li>
+      <li class="go"><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Start</b> building a system that delivers results for you and your clients.</span></li>
+    </ul>
+    <div class="btn-row" data-reveal style="transition-delay:280ms">
+      <a href="#plan" class="btn js-plan">Get my production plan<svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a href="#" class="btn btn-ghost js-wa" target="_blank" rel="noopener"><svg class="ic"><use href="#i-msg"/></svg>Chat on WhatsApp</a>
+    </div>
+    <div class="chips" data-reveal style="transition-delay:340ms">
+      <span class="chip"><svg class="ic"><use href="#i-check"/></svg>100% white-labelled editing backend</span>
+      <span class="chip"><svg class="ic"><use href="#i-check"/></svg>27 professional editors</span>
+      <span class="chip"><svg class="ic"><use href="#i-check"/></svg>100% ethical</span>
+    </div>
+  </div>
+
+  <div class="compare" id="compare" data-reveal>
+    <div>
+      <div class="tabs" role="tablist" aria-label="Compare weeks">
+        <button role="tab" aria-selected="true" data-cmp="without">Without LBB</button>
+        <button role="tab" aria-selected="false" data-cmp="with">With LBB</button>
+      </div>
+      <p class="cap-big">Same client. Same request. <em class="gold-i">Two very different weeks.</em></p>
+      <p class="verdict" id="verdict" aria-live="polite">You’re managing editors. Not growing.</p>
+    </div>
+    <div class="ph" aria-label="Chat with your client">
+      <div class="ph-in">
+        <div class="ph-top"><span class="av">C</span><div><div class="nm">Your client</div><div class="st"><i></i>online</div></div><span class="flag" id="flag">Client at risk</span></div>
+        <div class="ph-body" id="chat"></div>
+        <div class="ph-foot"><span>Message</span><i><svg class="ic"><use href="#i-send"/></svg></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" data-reveal>
+    <div class="stats-grid">
+      <div><div class="num" data-count="27">27</div><div class="lab">professional video editors</div></div>
+      <div><div class="num">2</div><div class="lab">revision rounds included per video</div></div>
+      <div><div class="num">$25</div><div class="lab">starting price per edited video</div></div>
+      <div><div class="num">0</div><div class="lab">mentions of LBB to your client</div></div>
+    </div>
+  </div>
+  <div class="marq" aria-label="Formats we produce">
+    <div class="marq-track" id="mq1"></div>
+    <div class="marq-track rev" id="mq2"></div>
+  </div>
+</section>
+
+<!-- ================= 00:01 THE REAL PROBLEM ================= -->
+<section class="sec sec-rule">
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <p class="eyebrow" data-reveal><span class="tc">00:01</span>The real problem</p>
+        <h2 class="h2" data-reveal style="transition-delay:60ms">“Can you also make <em class="gold-i">30 videos</em> this month?”</h2>
+        <p class="body-lg" data-reveal style="margin-top:26px;transition-delay:120ms">You already know how to get clients. You know how to sell. You know how to create campaigns, content and offers. Then the client asks that one question, and suddenly your problem isn't sales anymore. <b>It's delivery.</b></p>
+        <ul class="more" data-reveal style="transition-delay:160ms">
+          <li><b>More</b> editors.</li><li><b>More</b> hiring.</li><li><b>More</b> revisions.</li><li><b>More</b> follow-ups.</li><li><b>More</b> missed deadlines.</li><li><b>More</b> quality checks.</li>
+        </ul>
+        <p class="body-lg" data-reveal style="margin-top:26px">And eventually... you become <b>the person managing editors</b> instead of growing your business.</p>
+      </div>
+      <div class="lock" data-reveal style="transition-delay:120ms" aria-label="Phone lock screen with three unread messages">
+        <div class="clk">11:02</div><div class="dt">Friday · Launch day</div>
+        <div class="un">11:02 PM · 3 unread</div>
+        <div class="notif"><span class="av">C</span><div class="m"><small>Your client</small>Where's the video?</div><span class="tm">11:02</span></div>
+        <div class="notif"><span class="av">C</span><div class="m"><small>Your client</small>Where's the video??</div><span class="tm">11:21</span></div>
+        <div class="notif"><span class="av">C</span><div class="m"><small>Your client</small>Where's the video?</div><span class="tm">11:40</span></div>
+      </div>
+    </div>
+    <div class="solve" data-reveal>
+      <div>
+        <h3>LBB was built to solve <em class="gold-i">that</em> problem.</h3>
+        <p>We become the backend video production team behind your business.</p>
+      </div>
+      <div class="trio">
+        <div><span>01</span>You sell</div>
+        <div><span>02</span>You talk to the client</div>
+        <div class="us"><span>03</span>We handle the production</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:02 THE CEILING ================= -->
+<section class="sec sec-surface">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:02</span>The ceiling</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">There's a reason scaling creative services feels <em class="gold-i">harder</em> than selling them.</h2>
+      <p class="body-lg" data-reveal style="margin-top:26px;transition-delay:120ms">Getting one great editor isn't difficult. Finding someone who can edit your style isn't impossible. <b>The problem starts when you have...</b></p>
+    </div>
+    <div class="climb" id="climb">
+      <div data-reveal><div class="n">5</div><div class="l">clients</div><div class="cbar" data-n="5"></div></div>
+      <div data-reveal style="transition-delay:120ms"><div class="n">10</div><div class="l">then 10</div><div class="cbar" data-n="10"></div></div>
+      <div data-reveal style="transition-delay:240ms"><div class="n">20</div><div class="l">then 20</div><div class="cbar" data-n="20"></div></div>
+    </div>
+    <div class="diffs" data-reveal>
+      <span>Different styles</span><span>Different deadlines</span><span>Different platforms</span><span>Different revision requests</span><span>Different quality expectations</span>
+    </div>
+    <p class="closer center measure" data-reveal>And suddenly you're not running an agency anymore. <em>You're running an editor management company.</em></p>
+    <div style="margin-top:clamp(56px,7vw,88px)">
+      <p class="k-label" data-reveal>You spend your day</p>
+      <div class="day" data-reveal style="transition-delay:80ms">
+        <div><span>09:00</span>Finding editors</div><div><span>10:00</span>Assigning projects</div><div><span>11:00</span>Explaining references</div><div><span>12:00</span>Checking exports</div><div><span>13:00</span>Fixing mistakes</div>
+        <div><span>14:00</span>Managing revisions</div><div><span>15:00</span>Chasing deadlines</div><div><span>16:00</span>Replacing freelancers</div><div><span>17:00</span>Answering clients</div><div><span>18:00</span>Doing quality control</div>
+      </div>
+    </div>
+    <p class="body-lg measure center" data-reveal style="margin-top:40px">The more clients you acquire, the more complicated your backend becomes. Every new client creates more delivery pressure. <b>That's the ceiling.</b></p>
+  </div>
+</section>
+
+<!-- ================= 00:03 THE PART MOST AGENCIES MISS ================= -->
+<section class="sec">
+  <div class="wrap grid2">
+    <div>
+      <p class="eyebrow" data-reveal><span class="tc">00:03</span>The part most agencies miss</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">You don't need a <em class="gold-i">massive</em> editing department.</h2>
+      <p class="body-lg" data-reveal style="margin-top:26px;transition-delay:120ms">You need <b>a reliable production layer</b> behind your business. Your client doesn't care how many editors you employ. They care that:</p>
+      <p class="body-lg" data-reveal style="margin-top:22px">That's what your backend should be built around. <b>And that's exactly where LBB fits.</b></p>
+    </div>
+    <ul class="cares" data-reveal style="transition-delay:120ms">
+      <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>The video is good.</li>
+      <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>It arrives on time.</li>
+      <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>Revisions are handled.</li>
+      <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>The style stays consistent.</li>
+      <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>Nobody disappears halfway.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 00:04 INTRODUCING LBB ================= -->
+<section class="sec dark">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:04</span>Introducing LBB</p>
+      <h2 class="h2 h2-xl" data-reveal style="transition-delay:60ms">The <em class="gold-i">white-label</em> video production backend for agencies, creators &amp; businesses.</h2>
+    </div>
+    <div class="steps3">
+      <div data-reveal><div class="k">01</div><div class="t">You bring us the project.</div></div>
+      <div data-reveal style="transition-delay:100ms"><div class="k">02</div><div class="t">We handle the production.</div></div>
+      <div data-reveal style="transition-delay:200ms"><div class="k">03</div><div class="t">Your client sees <em class="gold-i">your</em> brand.</div></div>
+    </div>
+    <div class="nots" data-reveal><span>Not ours</span><span>Not our editors</span><span>Not our internal systems</span></div>
+    <p class="closer center measure" data-reveal>You remain the client-facing company. <em>We become the production engine working behind the scenes.</em></p>
+  </div>
+</section>
+
+<!-- ================= 00:05 100% WHITE-LABELLED ================= -->
+<section class="sec wl-sec" id="white-label">
+  <div class="wrap">
+    <div class="center measure">
+      <div data-reveal><span class="wl-badge"><b>100%</b>White-labelled. Zero LBB footprint.</span></div>
+      <p class="eyebrow" data-reveal style="margin-top:26px"><span class="tc">00:05</span>The white-label backend</p>
+      <h2 class="h2 h2-xl" data-reveal style="transition-delay:60ms">Sell video under <em class="gold-i">your</em> name. We produce. You own it.</h2>
+      <p class="body-lg" data-reveal style="margin-top:26px;transition-delay:120ms">For agencies, creators and production companies that sell content but don't want to build, manage or scale an editing team. <b>You keep the brand, the client and the margin. We stay invisible.</b></p>
+    </div>
+
+    <div class="curtain" data-reveal>
+      <div class="side">
+        <p class="k-label">What your client sees</p>
+        <div class="mail">
+          <div class="hd"><b>From:</b> Sam at Northside Media<br><b>To:</b> Your client<br><b>Subject:</b> Your 30 October videos are ready</div>
+          <div class="bd">Hi Ava, all 30 videos for October are in your folder. Captions and thumbnails are done. Let us know if you want any tweaks.
+            <div class="files">
+              <div><svg class="ic"><use href="#i-file"/></svg><span>Northside_Oct_Reel_01.mp4</span><em>0:34</em></div>
+              <div><svg class="ic"><use href="#i-file"/></svg><span>Northside_Oct_Reel_02.mp4</span><em>0:41</em></div>
+              <div><svg class="ic"><use href="#i-inbox"/></svg><span>+ 28 more files</span><em>ready</em></div>
+            </div>
+            <div class="sign"><b>Sam</b>Northside Media</div>
+          </div>
+        </div>
+      </div>
+      <div class="line"><span>Your client never sees past this line</span></div>
+      <div class="side back">
+        <p class="k-label">What happens backstage</p>
+        <div class="pipe">
+          <div><svg class="ic"><use href="#i-inbox"/></svg>Brief, footage and references in<em>from you</em></div>
+          <div><svg class="ic"><use href="#i-scissors"/></svg>Matched editor produces in your style<em>LBB</em></div>
+          <div><svg class="ic"><use href="#i-shield"/></svg>Quality control before delivery<em>LBB</em></div>
+          <div><svg class="ic"><use href="#i-refresh"/></svg>Revisions organized and returned<em>LBB</em></div>
+          <div><svg class="ic"><use href="#i-eye-off"/></svg>Unbranded files, named your way<em>LBB</em></div>
+          <div class="last"><svg class="ic"><use href="#i-send"/></svg>Handed to you, ready to forward<em>to you</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wl-tabs-wrap">
+      <div class="tab-scroll" data-reveal><div class="tabs" role="tablist" aria-label="What white-label means" id="wl-tabs"></div></div>
+      <div class="panel wl-panel fade-swap" id="wl-panel"></div>
+    </div>
+
+    <div class="center measure" style="margin-top:clamp(72px,9vw,120px)">
+      <p class="eyebrow" data-reveal>Why white-label exists</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">Agencies don't stall from a lack of sales. <em class="gold-i">They stall on delivery.</em></h2>
+      <p class="body-lg" data-reveal style="margin-top:24px;transition-delay:120ms">Growing feels like chaos, and chaos eats profit. That's why LBB exists: <b>to take production off your plate entirely.</b></p>
+    </div>
+    <div class="focus">
+      <div data-reveal><p class="k-label">You focus on</p><div class="big"><span>Sales.</span><span>Growth.</span><span>Relationships.</span></div></div>
+      <div class="us" data-reveal style="transition-delay:100ms"><p class="k-label" style="color:var(--n400)">LBB handles</p><div class="big"><span>Execution.</span><span>Consistency.</span><span>Speed.</span></div></div>
+    </div>
+    <div class="nos" data-reveal>
+      <span><svg class="ic"><use href="#i-x"/></svg>No hiring headaches</span><span><svg class="ic"><use href="#i-x"/></svg>No training teams</span><span><svg class="ic"><use href="#i-x"/></svg>No quality drop</span><span><svg class="ic"><use href="#i-x"/></svg>No micro-management bottlenecks</span>
+    </div>
+    <div class="center" data-reveal style="margin-top:36px">
+      <p class="lead" style="max-width:680px;margin:0 auto">Just delivery at scale, without the operational weight that usually comes with it.</p>
+      <div class="btn-row" style="justify-content:center;margin-top:30px"><a href="#plan" class="btn js-plan">Get my white-label plan<svg class="ic"><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:06 HOW IT WORKS ================= -->
+<section class="sec sec-surface" id="how">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:06</span>How it works</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">What actually happens after you send us a project?</h2>
+      <p class="body-lg" data-reveal style="margin-top:24px;transition-delay:120ms">You don't throw a brief into a random freelancer's inbox and hope for the best. <b>Your project enters a structured production workflow.</b></p>
+    </div>
+    <div class="flow" data-progress="flow">
+      <div class="flow-desk"><div class="flow-line"><i></i></div><div class="flow-steps" id="flow-steps"></div></div>
+      <div class="flow-mob"><div class="vflow" id="vflow"><div class="vflow-line"><i></i></div></div></div>
+    </div>
+    <p class="closer center" data-reveal>Simple. <em>Your client doesn't need to know what happens backstage.</em></p>
+  </div>
+</section>
+
+<!-- ================= 00:07 THE DIFFERENCE ================= -->
+<section class="sec">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:07</span>The difference</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">You don't need another freelancer. <em class="gold-i">You need less to worry about.</em></h2>
+    </div>
+    <div class="asks">
+      <div class="ask" data-reveal><p class="k-label">A freelancer asks</p><q>What do I need to edit?</q></div>
+      <div class="ask us" data-reveal style="transition-delay:100ms"><p class="k-label" style="color:var(--a700)">A backend production partner asks</p><q>What needs to happen for this project to be delivered correctly?</q></div>
+    </div>
+    <p class="closer center measure" data-reveal>That's the difference between hiring another pair of hands... <em>and building an actual delivery system.</em></p>
+  </div>
+</section>
+
+<!-- ================= 00:08 WHAT WE PRODUCE ================= -->
+<section class="sec sec-surface">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:08</span>What we produce</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">LBB can become the backend for your:</h2>
+    </div>
+    <div class="tracks" id="tracks"></div>
+  </div>
+</section>
+
+<!-- ================= 00:09 THE WORK (SWIPE DECK) ================= -->
+<section class="sec" id="work">
+  <div class="wrap work-grid">
+    <div>
+      <p class="eyebrow" data-reveal><span class="tc">00:09</span>The work</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">Work that ships under <em class="gold-i">your</em> brand.</h2>
+      <p class="body-lg" data-reveal style="margin-top:24px;transition-delay:120ms">A few edits from our production floor. <b>Your clients never see our name.</b> They just see the content.</p>
+      <div class="stat" data-reveal style="transition-delay:160ms"><span class="n" data-count="3500" data-suffix="+">3,500+</span><span class="l">Videos<br>delivered</span></div>
+      <div class="categories" data-reveal style="transition-delay:220ms">
+        <div class="cat"><div class="k-label" style="color:var(--a700)">Category 01</div><div class="t">Short-Form</div><div class="d">Talking-head, UGC ad creatives, podcast clips, motion graphics, Reels and Shorts.</div></div>
+        <div class="cat"><div class="k-label" style="color:var(--a700)">Category 02</div><div class="t">Long-Form</div><div class="d">YouTube videos, podcasts, interviews, courses and webinars.</div></div>
+      </div>
+      <div data-reveal style="margin-top:30px"><a href="#plan" class="btn js-plan">Get this quality for your clients<svg class="ic"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="deck-col" data-reveal style="transition-delay:120ms">
+      <div class="tabs" role="tablist" aria-label="Sample category">
+        <button role="tab" aria-selected="true" data-tab="short">Short-Form<span id="cnt-short"></span></button>
+        <button role="tab" aria-selected="false" data-tab="long">Long-Form<span id="cnt-long"></span></button>
+      </div>
+      <div class="deck-pane short" data-pane="short"></div>
+      <div class="deck-pane long" data-pane="long" hidden></div>
+      <div class="hint"><span class="e l" aria-hidden="true">👈</span>Swipe right or left to see more<span class="e r" aria-hidden="true">👉</span></div>
+      <button class="auto" id="auto-btn" type="button" aria-pressed="false"></button>
+    </div>
+  </div>
+  <div class="wrap"><div class="quotes" id="quotes" hidden></div></div>
+</section>
+
+<!-- ================= 00:10 THE REAL BENEFIT ================= -->
+<section class="sec sec-surface">
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <p class="eyebrow" data-reveal><span class="tc">00:10</span>The real benefit</p>
+        <h2 class="h2" data-reveal style="transition-delay:60ms">The real benefit isn't “video editing.” <em class="gold-i">It's capacity.</em></h2>
+        <p class="body-lg" data-reveal style="margin-top:24px;transition-delay:120ms">That changes the economics of your business. <b>Your growth is no longer tied to your ability to personally manage production.</b></p>
+      </div>
+      <div class="asks-up" data-reveal style="transition-delay:120ms">
+        <div class="bub"><b>30 videos</b>Imagine a client who suddenly wants 30 videos.</div>
+        <div class="bub"><b>50 videos</b>Then another client asks for 50.</div>
+        <div class="bub"><b>“Can you handle our YouTube too?”</b>Then another asks.</div>
+      </div>
+    </div>
+    <div class="think">
+      <div data-reveal><p class="k-label">Normally, you start thinking</p><q>Where am I going to find the editors?</q></div>
+      <div class="us" data-reveal style="transition-delay:100ms"><p class="k-label" style="color:var(--a700)">With a reliable backend, you think</p><q>How many more clients can we take?</q></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:11 BUILT DIFFERENTLY ================= -->
+<section class="sec dark">
+  <div class="wrap center">
+    <p class="eyebrow" data-reveal><span class="tc">00:11</span>Built differently</p>
+    <h2 class="h2 h2-xl measure" data-reveal style="transition-delay:60ms">Not “hire an editor for <em class="gold-i">$X.</em>”</h2>
+    <p class="body-lg measure" data-reveal style="margin-top:26px;transition-delay:120ms">That's a commodity. There will always be someone cheaper. Someone on Fiverr. Someone on Upwork. Someone offering to do it for $5 less. <b>That's not the game we want to play.</b></p>
+    <div class="tags-x" data-reveal><span>$X on Fiverr</span><span>$X on Upwork</span><span>$X minus $5</span></div>
+    <div class="engine" data-reveal>
+      <p class="k-label" style="color:var(--a400)">What we give you instead</p>
+      <p class="h">A reliable production engine behind your business.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:12 THE SPLIT ================= -->
+<section class="sec">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:12</span>The split</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">You get the front end. <em class="gold-i">We handle the back end.</em></h2>
+    </div>
+    <div class="split">
+      <div data-reveal><h3><span class="badge">You</span>Front end</h3>
+        <ul><li><svg class="ic"><use href="#i-check"/></svg>Find clients.</li><li><svg class="ic"><use href="#i-check"/></svg>Sell your services.</li><li><svg class="ic"><use href="#i-check"/></svg>Manage relationships.</li><li><svg class="ic"><use href="#i-check"/></svg>Grow your agency.</li><li><svg class="ic"><use href="#i-check"/></svg>Build your brand.</li></ul></div>
+      <div class="us" data-reveal style="transition-delay:100ms"><h3><span class="badge" style="background:var(--a400);color:var(--n900)">LBB</span>Back end</h3>
+        <ul><li><svg class="ic"><use href="#i-check"/></svg>Production &amp; editors.</li><li><svg class="ic"><use href="#i-check"/></svg>Creative execution.</li><li><svg class="ic"><use href="#i-check"/></svg>Quality control.</li><li><svg class="ic"><use href="#i-check"/></svg>Revision workflow.</li><li><svg class="ic"><use href="#i-check"/></svg>Delivery &amp; scalability.</li></ul></div>
+    </div>
+    <p class="closer center measure" data-reveal>One side sells the work. <em>The other side makes sure the work gets done.</em></p>
+  </div>
+</section>
+
+<!-- ================= 00:13 YOUR MARGINS ================= -->
+<section class="sec sec-surface">
+  <div class="wrap grid2" style="align-items:start">
+    <div>
+      <p class="eyebrow" data-reveal><span class="tc">00:13</span>Your margins</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">And this is where your margins become <em class="gold-i">interesting.</em></h2>
+      <p class="body-lg" data-reveal style="margin-top:24px;transition-delay:120ms">Say you sell a content package to your client for <b>$2,000</b>. You don't need a full internal production department to fulfill it. You structure your own pricing:</p>
+      <ul class="stack" data-reveal style="transition-delay:160ms"><li><b>+</b>Your strategy</li><li><b>+</b>Account management</li><li><b>+</b>Creative direction</li><li><b>+</b>Your margin</li></ul>
+      <p class="body-lg" data-reveal style="margin-top:24px">And use LBB as the production layer underneath. <b>Your client buys the outcome from you.</b></p>
+      <div class="say" data-reveal>
+        <div class="bad">You don't have to tell your client <s>“Let me find an editor.”</s></div>
+        <div class="good">You tell them: “We've got production covered.”</div>
+      </div>
+    </div>
+    <div class="est" id="est" data-reveal style="transition-delay:120ms">
+      <div class="est-h"><span class="t">Margin estimator</span><span class="s">At $25 starting rate</span></div>
+      <div class="fld"><label for="e-price">Your package price to the client <output id="o-price">$2,000</output></label><input type="range" id="e-price" min="500" max="10000" step="100" value="2000"></div>
+      <div class="fld"><label for="e-vids">Videos in the package <output id="o-vids">20</output></label><input type="range" id="e-vids" min="4" max="120" step="1" value="20"></div>
+      <div class="est-bar" aria-hidden="true"><i class="pr" id="b-pr"></i><i class="kp" id="b-kp"></i></div>
+      <div class="est-out">
+        <div><div class="k-label">Production from</div><div class="v" id="o-prod">$500</div></div>
+        <div class="kp"><div class="k-label" style="color:var(--a700)">What stays with you</div><div class="v" id="o-keep">$1,500</div></div>
+      </div>
+      <p class="est-warn">At this price the package doesn't cover production. Raise your price or lower the volume.</p>
+      <p class="est-note">Illustration only. Final LBB pricing depends on volume, complexity, style, turnaround and requirements.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:14 ALREADY HAVE EDITORS ================= -->
+<section class="sec">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:14</span>“But we already have editors”</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">Perfect. LBB doesn't have to <em class="gold-i">replace</em> everything.</h2>
+      <p class="body-lg" data-reveal style="margin-top:20px;transition-delay:120ms">Use us as:</p>
+    </div>
+    <div class="modes">
+      <div class="mode" data-reveal><span class="k">MODE 01</span><h3>Backup team</h3><p>When your internal team is overloaded.</p></div>
+      <div class="mode" data-reveal style="transition-delay:70ms"><span class="k">MODE 02</span><h3>Capacity team</h3><p>When you close more work than your team can handle.</p></div>
+      <div class="mode" data-reveal style="transition-delay:140ms"><span class="k">MODE 03</span><h3>Specialist team</h3><p>When a project needs skills your team doesn't have.</p></div>
+      <div class="mode wl" data-reveal style="transition-delay:210ms"><span class="k">MODE 04</span><h3>White-label team</h3><p>When you want the client to see only your brand.</p></div>
+      <div class="mode" data-reveal style="transition-delay:280ms"><span class="k">MODE 05</span><h3>Scaling team</h3><p>When hiring 5 more people doesn't make financial or operational sense.</p></div>
+    </div>
+    <div class="qa2">
+      <div data-reveal>
+        <h3>What if our client has a very specific style?</h3>
+        <p class="sm">That's exactly why the workflow matters.</p>
+        <div class="chips"><span class="chip"><svg class="ic"><use href="#i-check"/></svg>References</span><span class="chip"><svg class="ic"><use href="#i-check"/></svg>Examples</span><span class="chip"><svg class="ic"><use href="#i-check"/></svg>Brand guidelines</span><span class="chip"><svg class="ic"><use href="#i-check"/></svg>Previous edits</span><span class="chip"><svg class="ic"><use href="#i-check"/></svg>Creative direction</span><span class="chip"><svg class="ic"><use href="#i-check"/></svg>Feedback</span></div>
+        <p class="sm" style="margin-top:22px">We build enough context around the project that production consistently moves toward the standard you expect.</p>
+      </div>
+      <div data-reveal style="transition-delay:100ms">
+        <h3>What if there are revisions?</h3>
+        <p class="sm">Revisions are part of creative production. The goal is having a process for handling them.</p>
+        <div class="loop"><div><span>1</span>Feedback organized</div><div><span>2</span>Back to production</div><div><span>3</span>Revised version back</div></div>
+        <p class="sm" style="margin-top:22px">You stay focused on the client, not playing middleman between 14 different freelancers.</p>
+      </div>
+    </div>
+    <div class="cta-band" data-reveal>
+      <p>Stop managing editors. <em>Start taking bigger contracts.</em></p>
+      <a href="#plan" class="btn btn-light js-plan">Book a call with LBB<svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:15 THE BIGGEST CHANGE ================= -->
+<section class="sec sec-surface">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:15</span>The biggest change</p>
+      <h2 class="h2 h2-xl" data-reveal style="transition-delay:60ms">You can sell <em class="gold-i">before</em> you hire.</h2>
+      <p class="lead" data-reveal style="margin-top:18px;transition-delay:120ms">Think about that.</p>
+    </div>
+    <div class="models">
+      <div class="model" data-reveal><div class="top"><b>Traditional agency model</b></div>
+        <div class="pills"><span class="p">Hire</span><span class="a">→</span><span class="p">Build team</span><span class="a">→</span><span class="p">Train</span><span class="a">→</span><span class="p">Manage</span><span class="a">→</span><span class="p">Then sell more</span></div></div>
+      <div class="model us" data-reveal style="transition-delay:100ms"><div class="top"><b>A scalable production model</b><span class="reco">With LBB</span></div>
+        <div class="pills"><span class="p">Sell</span><span class="a">→</span><span class="p">Send production</span><span class="a">→</span><span class="p">Deliver</span><span class="a">→</span><span class="p fill">Repeat</span><svg class="ic" style="color:var(--a600)"><use href="#i-cycle"/></svg></div></div>
+    </div>
+    <p class="closer center measure" data-reveal>That doesn't eliminate management. It changes where the management burden sits. <em>And that's the point.</em></p>
+  </div>
+</section>
+
+<!-- ================= 00:16 WHO IT'S FOR ================= -->
+<section class="sec">
+  <div class="wrap">
+    <div style="max-width:840px">
+      <p class="eyebrow" data-reveal><span class="tc">00:16</span>Who it's for</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">Who is LBB built for?</h2>
+    </div>
+    <div class="tab-scroll" style="margin-top:40px" data-reveal><div class="tabs" role="tablist" aria-label="Who LBB is for" id="who-tabs"></div></div>
+    <div class="panel who-panel" data-reveal style="transition-delay:80ms">
+      <div class="fade-swap" id="who-a"><div class="k" id="who-k"></div><h3 id="who-h"></h3></div>
+      <div class="fade-swap" id="who-b"><p class="body-lg" id="who-d"></p><div class="res" id="who-r"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:17 HONEST FIT CHECK ================= -->
+<section class="sec sec-surface">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:17</span>Honest fit check</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">This isn't for <em class="gold-i">everyone.</em></h2>
+    </div>
+    <div class="fit">
+      <div data-reveal><h3>LBB probably isn't the right fit if:</h3>
+        <ul class="ticklist">
+          <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span>You need one random $10 edit.</li>
+          <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span>You don't have recurring content requirements.</li>
+          <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span>You're looking for the absolute cheapest editor.</li>
+          <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span>You don't care about consistency.</li>
+          <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span>You want to micromanage every production step.</li>
+        </ul></div>
+      <div class="yes" data-reveal style="transition-delay:100ms"><h3>Sound like you?</h3>
+        <ul class="ticklist">
+          <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>If you're already selling content...</li>
+          <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>If you're managing multiple clients...</li>
+          <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>If your production team is getting hard to manage...</li>
+          <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>Or if you're avoiding larger contracts because you're worried about fulfillment...</li>
+        </ul>
+        <p class="closer" style="margin-top:28px">We should talk.</p>
+        <a href="#plan" class="btn js-plan" style="margin-top:20px">Book a call with LBB<svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:18 SOUND FAMILIAR ================= -->
+<section class="sec dark">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:18</span>Sound familiar?</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">You've probably experienced this <em class="gold-i">before.</em></h2>
+    </div>
+    <ul class="story" data-reveal>
+      <li class="good"><i>01</i>You close a new client. You're excited.</li>
+      <li><i>02</i>Then reality hits. You need three editors.</li>
+      <li class="bad"><i>03</i>One disappears.</li>
+      <li class="bad"><i>04</i>Another misses the deadline.</li>
+      <li class="bad"><i>05</i>The third doesn't understand the reference.</li>
+      <li class="bad"><i>06</i>The client sends 18 revision points.</li>
+      <li class="bad"><i>07</i>You spend two days fixing production instead of selling.</li>
+      <li><i>08</i>Then another lead comes in.</li>
+    </ul>
+    <div class="think">
+      <div data-reveal><p class="k-label">Instead of thinking</p><q>How do we close this?</q></div>
+      <div class="us" data-reveal style="transition-delay:100ms"><p class="k-label" style="color:var(--a400)">You're thinking</p><q>Can my team even handle another client?</q></div>
+    </div>
+    <p class="closer center measure" data-reveal>That's the ceiling <em>LBB is designed to help remove.</em></p>
+  </div>
+</section>
+
+<!-- ================= 00:19 MAKE DELIVERY BORING ================= -->
+<section class="sec">
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <p class="eyebrow" data-reveal><span class="tc">00:19</span>The goal is simple</p>
+        <h2 class="h2 h2-xl" data-reveal style="transition-delay:60ms">Make your delivery <em class="gold-i">boring.</em></h2>
+      </div>
+      <ul class="ticklist strike" data-reveal style="transition-delay:120ms">
+        <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span><span class="t">Daily editor hunting</span></li>
+        <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span><span class="t">Constant freelancer replacement</span></li>
+        <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span><span class="t">Wondering who's working on what</span></li>
+        <li><span class="no"><svg class="ic"><use href="#i-x"/></svg></span><span class="t">Rebuilding your team for every client</span></li>
+      </ul>
+    </div>
+    <div class="chain" data-reveal style="margin-top:clamp(48px,6vw,72px);justify-content:center">
+      <span>Client</span><span class="a">→</span><span>Your agency</span><span class="a">→</span><span class="us">LBB</span><span class="a">→</span><span class="end">Finished content</span>
+    </div>
+    <div class="gets">
+      <div data-reveal><div class="w">Your client gets</div><div class="o">the content.</div></div>
+      <div data-reveal style="transition-delay:80ms"><div class="w">You get</div><div class="o">the relationship.</div></div>
+      <div data-reveal style="transition-delay:160ms"><div class="w">Your business keeps</div><div class="o">the margin.</div></div>
+      <div data-reveal style="transition-delay:240ms"><div class="w">And production</div><div class="o">keeps moving.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:20 WHY AGENCIES ================= -->
+<section class="sec sec-surface">
+  <div class="wrap grid2">
+    <div>
+      <p class="eyebrow" data-reveal><span class="tc">00:20</span>Why agencies work with us</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">Their biggest growth constraint isn't always getting <em class="gold-i">more clients.</em></h2>
+    </div>
+    <div>
+      <p class="body-lg" data-reveal>Sometimes it's being able to fulfill the clients they already have. <b>When fulfillment gets easier, you can confidently:</b></p>
+      <div class="why" data-reveal style="transition-delay:100ms">
+        <span><svg class="ic"><use href="#i-check"/></svg>Sell more.</span><span><svg class="ic"><use href="#i-check"/></svg>Take on bigger projects.</span><span><svg class="ic"><use href="#i-check"/></svg>Offer more content.</span><span><svg class="ic"><use href="#i-check"/></svg>Increase capacity.</span><span><svg class="ic"><use href="#i-check"/></svg>Spend time on growth.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:21 PRICING ================= -->
+<section class="sec" id="pricing">
+  <div class="wrap">
+    <div class="center measure">
+      <p class="eyebrow" data-reveal><span class="tc">00:21</span>Pricing</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">No packages. <em class="gold-i">No pricing maze.</em></h2>
+    </div>
+    <div class="price-grid">
+      <div class="panel price" data-reveal>
+        <p class="k-label">Starting from</p>
+        <div class="big"><sup>$</sup><b>25</b></div>
+        <p class="per">Per professional edited video.</p>
+        <p class="body-lg" style="margin-top:12px">We look at what you actually need. Then we tell you what it costs.</p>
+        <div style="height:1px;background:var(--divider);margin:30px 0 22px"></div>
+        <p class="k-label" style="margin-bottom:16px">Pricing depends on</p>
+        <div class="factors">
+          <span><svg class="ic"><use href="#i-check"/></svg>Volume</span><span><svg class="ic"><use href="#i-check"/></svg>Editing complexity</span><span><svg class="ic"><use href="#i-check"/></svg>Style</span><span><svg class="ic"><use href="#i-check"/></svg>Turnaround</span><span><svg class="ic"><use href="#i-check"/></svg>Creative requirements</span><span><svg class="ic"><use href="#i-check"/></svg>Long-form vs short-form</span><span><svg class="ic"><use href="#i-check"/></svg>Additional production requirements</span>
+        </div>
+      </div>
+      <div class="price-dark" data-reveal style="transition-delay:120ms">
+        <div>
+          <p class="k-label" style="color:var(--a400)">Recurring or bulk?</p>
+          <h3 style="margin-top:20px">For recurring or bulk requirements, we build the right <em class="gold-i">production structure</em> around your needs.</h3>
+          <ul class="ticklist" style="margin-top:30px">
+            <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>2 revision rounds included per video.</li>
+            <li><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>100% white-labelled. 0 mentions of LBB to your client.</li>
+          </ul>
+        </div>
+        <a href="#plan" class="btn btn-light js-plan" style="align-self:flex-start">Get your quote on a call<svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 00:22 PLUG IN (FORM) ================= -->
+<section class="sec dark" id="plan">
+  <div class="wrap plan-grid">
+    <div>
+      <p class="eyebrow" data-reveal><span class="tc">00:22</span>Plug in</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">You don't need to build the whole machine. <em class="gold-i">Just plug into one.</em></h2>
+      <p class="lead" data-reveal style="margin-top:26px;transition-delay:120ms">Tell us 3 things. We'll take it from there.</p>
+      <p class="body-lg" data-reveal style="margin-top:14px">No 30-page brief. You don't need to know exactly what you need, or understand our internal system.</p>
+      <ul class="pts" data-reveal>
+        <li><span>01</span>We look at your monthly volume and content types.</li>
+        <li><span>02</span>Your editing style and turnaround needs.</li>
+        <li><span>03</span>Your current workflow and team structure.</li>
+        <li><span>04</span>Whether LBB makes sense for you. If it doesn't, we'll say so.</li>
+      </ul>
+    </div>
+    <div class="form" id="form" data-reveal style="transition-delay:120ms"></div>
+  </div>
+</section>
+
+<!-- ================= 00:23 FAQ ================= -->
+<section class="sec sec-surface" id="faq">
+  <div class="wrap" style="max-width:920px">
+    <div class="center">
+      <p class="eyebrow" data-reveal><span class="tc">00:23</span>FAQ</p>
+      <h2 class="h2" data-reveal style="transition-delay:60ms">Frequently asked questions</h2>
+    </div>
+    <div class="faq" id="faq-list" data-reveal style="transition-delay:120ms"></div>
+  </div>
+</section>
+
+<!-- ================= 00:24 ONE LAST THING ================= -->
+<section class="sec dark" id="final">
+  <div class="wrap center">
+    <p class="eyebrow" data-reveal><span class="tc">00:24</span>One last thing</p>
+    <h2 class="h2 h2-xl measure" data-reveal style="transition-delay:60ms">You can keep being the bottleneck. <em class="gold-i">Or...</em></h2>
+    <ul class="keep strike" data-reveal>
+      <li><span class="t">Keep hiring editors.</span></li><li><span class="t">Keep training freelancers.</span></li><li><span class="t">Keep replacing people who disappear.</span></li>
+      <li><span class="t">Keep checking every export.</span></li><li><span class="t">Keep answering revision messages.</span></li><li><span class="t">Keep standing between your client and your team.</span></li>
+    </ul>
+    <p class="closer measure" data-reveal>Build a production layer that lets your business sell <em>without production holding it back.</em></p>
+    <p class="body-lg measure" data-reveal style="margin-top:22px">Your clients don't need to know how your backend works. They just need their content. <b>You just need it delivered properly.</b></p>
+    <div data-reveal style="margin-top:clamp(56px,7vw,88px)">
+      <p class="k-label" style="color:var(--a400)">LBB · Your white-label video production backend</p>
+      <div class="tag3"><span>You sell it.</span><span>We produce it.</span><span>You grow.</span></div>
+      <div class="btn-row" style="justify-content:center;margin-top:40px">
+        <a href="#plan" class="btn btn-light js-plan">Book your LBB call<svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a href="#" class="btn btn-ghost js-wa" target="_blank" rel="noopener"><svg class="ic"><use href="#i-msg"/></svg>WhatsApp</a>
+      </div>
+      <p style="margin-top:20px;font-size:15px;color:var(--n400)">From $25 per edited video · 100% white-labelled</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><div class="fb">LBB · LetsBuildBrand</div><div style="margin-top:6px">White-label video production for agencies, creators &amp; businesses.</div></div>
+    <div class="fl"><a href="#plan" class="btn btn-sm btn-light js-plan">Get my plan</a><a href="#" class="btn btn-sm btn-ghost js-wa" target="_blank" rel="noopener" style="color:var(--n100);border-color:var(--divider-d)">WhatsApp</a></div>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky" aria-hidden="true">
+  <div class="in">
+    <div><div class="l1">From $25 per edited video</div><div class="l2">100% white-labelled</div></div>
+    <div class="acts">
+      <a href="#" class="btn wa js-wa" target="_blank" rel="noopener" tabindex="-1" aria-label="Chat on WhatsApp"><svg class="ic"><use href="#i-msg"/></svg></a>
+      <a href="#plan" class="btn js-plan" tabindex="-1">Get my plan<svg class="ic" style="width:16px;height:16px"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIG · the only block you need to edit
+   ---------------------------------------------------------------------
+   whatsappNumber : LBB's WhatsApp in international format, digits only
+                    (e.g. "919876543210"). Every WhatsApp button and the
+                    production-plan form send to this number.
+   bookingUrl     : your Calendly / Cal.com link. "Pick a call time" opens
+                    it pre-filled. Leave empty to use the built-in picker,
+                    which sends the chosen slot to WhatsApp instead.
+   samples        : set raw / final to a video (.mp4/.webm) or image URL.
+                    Empty fields show a styled placeholder frame.
+   testimonials   : add real client quotes; the section stays hidden
+                    until at least one is filled in.
+   ===================================================================== */
+const CONFIG = {
+  whatsappNumber: "",
+  bookingUrl: "",
+  autoSwipeMs: 5000,
+  samples: {
+    short: [
+      { title: "Talking-Head",     format: "Reels · TikTok",       kind: "cap", cap: ["Nobody tells you", "this part"],  tone: "gold",  raw: "", final: "", poster: "" },
+      { title: "UGC Ad Creative",  format: "Paid Social",          kind: "cap", cap: ["Watch this", "before you buy"],   tone: "rose",  raw: "", final: "", poster: "" },
+      { title: "Podcast Clip",     format: "Shorts · Reels",       kind: "cap", cap: ["The one thing", "I wish I knew"], tone: "dark",  raw: "", final: "", poster: "" },
+      { title: "Motion Graphics",  format: "Brand · Social",       kind: "mg",  mg: ["30x", "More reach"],               tone: "sand",  raw: "", final: "", poster: "" },
+      { title: "Founder Reel",     format: "Instagram · LinkedIn", kind: "cap", cap: ["Here's what", "actually works"],  tone: "stone", raw: "", final: "", poster: "" },
+      { title: "YouTube Short",    format: "YouTube Shorts",       kind: "cap", cap: ["Stop doing", "this today"],       tone: "gold",  raw: "", final: "", poster: "" }
+    ],
+    long: [
+      { title: "YouTube Video",    format: "YouTube",              lower: ["The Growth Playbook", "Chapter 2"],  tone: "sand",  duo: false, raw: "", final: "", poster: "" },
+      { title: "Podcast Episode",  format: "Podcast · Video",      lower: ["In Conversation", "Episode 18"],     tone: "dark",  duo: true,  raw: "", final: "", poster: "" },
+      { title: "Interview",        format: "Founder Series",       lower: ["Building From Zero", "Interview"],   tone: "stone", duo: true,  raw: "", final: "", poster: "" },
+      { title: "Course Module",    format: "Course · Education",   lower: ["The Framework", "Module 3"],         tone: "gold",  duo: false, raw: "", final: "", poster: "" },
+      { title: "Webinar",          format: "Live · Replay",        lower: ["Scaling Delivery", "Live Session"],  tone: "rose",  duo: false, raw: "", final: "", poster: "" }
+    ]
+  },
+  testimonials: [
+    // { quote: "The problem they had before LBB and what changed.", name: "Full Name", role: "Founder, Company" },
+  ]
+};
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ico = (id, cls = 'ic') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+const waLink = text => `https://wa.me/${String(CONFIG.whatsappNumber).replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+/* ---------- WhatsApp + plan CTAs ---------- */
+$$('.js-wa').forEach(a => { a.href = waLink("Hi LBB, I'd like to talk about a white-label editing backend for my business."); });
+function goPlan(e) {
+  e && e.preventDefault();
+  const el = $('#plan');
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: REDUCED ? 'auto' : 'smooth' });
+}
+$$('.js-plan').forEach(a => a.addEventListener('click', goPlan));
+
+/* ---------- hero: verbs + rotating noun ---------- */
+(function hero() {
+  const rot = $('#rot'); const words = $$('.w', rot), sizer = $('.sizer', rot), verbs = $$('.verb');
+  let i = 0;
+  const fit = () => { rot.style.width = sizer.offsetWidth + 'px'; };
+  document.fonts && document.fonts.ready.then(fit); fit();
+  addEventListener('resize', () => { rot.style.width = 'auto'; fit(); });
+  if (REDUCED) { verbs.forEach(v => v.classList.add('on')); return; }
+  setInterval(() => {
+    if (document.hidden) return;
+    const cur = words[i]; i = (i + 1) % words.length; const nxt = words[i];
+    cur.classList.remove('on'); cur.classList.add('out');
+    nxt.classList.remove('out'); void nxt.offsetWidth; nxt.classList.add('on');
+    sizer.textContent = nxt.textContent; fit();
+    verbs.forEach((v, k) => v.classList.toggle('on', k === i % verbs.length));
+    setTimeout(() => cur.classList.remove('out'), 750);
+  }, 2400);
+})();
+
+/* ---------- hero: Without / With LBB chat ---------- */
+(function compare() {
+  const WEEKS = {
+    without: { flag: 'Client at risk', verdict: 'You’re managing editors. Not growing.', msgs: [
+      ['in', 'Loved last month. Can you also make 30 videos this month?', 'Mon 10:02 AM'],
+      ['out', 'Absolutely. On it!', 'Mon 10:03 AM'],
+      ['sys', 'Wed · Editor 2 stopped replying'],
+      ['sys', 'Thu · Wrong reference used. 12 videos need a redo'],
+      ['in', 'Where’s the video?', 'Fri 11:02 PM'],
+      ['in', 'Hello?? We had a launch today.', 'Fri 11:40 PM']
+    ]},
+    with: { flag: 'Client retained', verdict: 'You’re growing. LBB handles the editors.', msgs: [
+      ['in', 'Loved last month. Can you also make 30 videos this month?', 'Mon 10:02 AM'],
+      ['out', 'Absolutely. On it!', 'Mon 10:03 AM'],
+      ['good', 'Mon · Brief, footage and references sent to LBB'],
+      ['good', 'Thu · All 30 through quality control'],
+      ['out', 'All 30 are in your folder, a day before launch.', 'Thu 6:15 PM'],
+      ['in', 'These are perfect. Can you handle our YouTube too?', 'Thu 7:02 PM']
+    ]}
+  };
+  const box = $('#compare'), chat = $('#chat');
+  let cur = 'without', timers = [], auto = !REDUCED, cycle = null, seen = false;
+  function render(k) {
+    cur = k; timers.forEach(clearTimeout); timers = [];
+    box.classList.toggle('with', k === 'with');
+    $$('[data-cmp]').forEach(b => b.setAttribute('aria-selected', b.dataset.cmp === k ? 'true' : 'false'));
+    $('#flag').textContent = WEEKS[k].flag; $('#verdict').textContent = WEEKS[k].verdict;
+    chat.innerHTML = WEEKS[k].msgs.map(([t, x, tm]) => t === 'sys' || t === 'good'
+      ? `<div class="msg sys${t === 'good' ? ' good' : ''}">${ico(t === 'good' ? 'check' : 'alert')}${esc(x)}</div>`
+      : `<div class="msg ${t}">${esc(x)}<small>${tm}</small></div>`).join('');
+    $$('.msg', chat).forEach((m, n) => timers.push(setTimeout(() => m.classList.add('show'), REDUCED ? 0 : 180 + n * 520)));
+  }
+  $$('[data-cmp]').forEach(b => b.addEventListener('click', () => { auto = false; clearInterval(cycle); render(b.dataset.cmp); }));
+  render('without');
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !seen) {
+      seen = true; render(cur);
+      if (auto) cycle = setInterval(() => { if (!document.hidden) render(cur === 'without' ? 'with' : 'without'); }, 7500);
+    }
+  }), { threshold: .4 }).observe(box);
+})();
+
+/* ---------- marquee ---------- */
+const FORMATS = ['Reels', 'YouTube', 'UGC', 'Podcast clips', 'Ad creatives', 'Courses', 'Motion graphics', '2D & 3D animation', 'VFX', 'CGI', 'AI-enhanced visuals'];
+const mrow = list => [...list, ...list].map(f => `<span>${esc(f)}</span>`).join('');
+$('#mq1').innerHTML = mrow(FORMATS);
+$('#mq2').innerHTML = mrow([...FORMATS].reverse());
+
+/* ---------- ceiling bars ---------- */
+$$('#climb .cbar').forEach(b => { const n = +b.dataset.n; b.innerHTML = Array.from({ length: n }, (_, k) => `<i${n > 5 && k >= n * .55 ? ' class="r"' : ''}></i>`).join(''); });
+
+/* ---------- white-label tabs ---------- */
+const WL = [
+  { t: 'Your brand', k: 'BRAND', h: 'Every file ships as yours.', d: 'Your agency stays the name on the work. Nothing we deliver carries a trace of LBB.',
+    pts: ['No LBB logo, watermark or credit on any export.', 'Files named to your project conventions.', 'Delivered to you, ready to forward to your client.', 'Captions, thumbnails and versions under your brand.'] },
+  { t: 'Your client', k: 'CLIENT', h: 'We never step in front of you.', d: 'You remain the client-facing company. We work through you, your project manager or your shared folder. Never around you.',
+    pts: ['We don\'t contact your client.', 'Your relationship, communication and contract stay yours.', '0 mentions of LBB to your client.', 'Revision notes come from you. Revised versions go back to you.'] },
+  { t: 'Your margin', k: 'MARGIN', h: 'Buy production. Price it yourself. Keep the spread.', d: 'You set the price your market supports. The difference between our rate and your price is yours.', spread: true },
+  { t: 'Our team', k: 'CAPACITY', h: 'A trained production floor behind your name.', d: 'You get the capacity of a full production department without building one.',
+    pts: ['27 professional editors on one structured workflow.', 'References, style notes and guidelines kept per client.', 'Quality control before anything reaches you.', '2 revision rounds included per video.'] }
+];
+const wlTabs = $('#wl-tabs'), wlPanel = $('#wl-panel');
+wlTabs.innerHTML = WL.map((w, i) => `<button role="tab" type="button" aria-selected="${i === 0}" data-wl="${i}">${esc(w.t)}</button>`).join('');
+function setWL(i, animate) {
+  const w = WL[i];
+  const paint = () => {
+    const right = w.spread
+      ? `<div class="spread"><div class="row"><span>Your package price</span><b>$2,000</b></div><div class="row"><span>20 videos by LBB, from</span><b>$500</b></div><div class="row keep"><span><strong>Stays with you</strong></span><b>$1,500</b></div></div>
+         <p style="margin-top:14px;font-size:14px;color:var(--n600)">Illustration at the $25 starting rate. <a href="#est" class="js-est">Try your own numbers</a>.</p>`
+      : `<ul class="ticklist">${w.pts.map(p => `<li><span class="ok">${ico('check')}</span>${esc(p)}</li>`).join('')}</ul>`;
+    wlPanel.innerHTML = `<div><div class="k">${String(i + 1).padStart(2, '0')} / 04 · ${w.k}</div><h3>${esc(w.h)}</h3><p class="body-lg d">${esc(w.d)}</p></div><div>${right}</div>`;
+    wlPanel.classList.remove('swap');
+  };
+  $$('[data-wl]').forEach(b => b.setAttribute('aria-selected', +b.dataset.wl === i ? 'true' : 'false'));
+  if (!animate) return paint();
+  wlPanel.classList.add('swap'); setTimeout(paint, 220);
+}
+wlTabs.addEventListener('click', e => { const b = e.target.closest('[data-wl]'); if (b) setWL(+b.dataset.wl, true); });
+setWL(0, false);
+
+/* ---------- workflow ---------- */
+const FLOW = [
+  ['Brief', 'You send us the footage, references, instructions and requirements.', 'inbox'],
+  ['Production', 'The right editor works on it according to your requirements and style.', 'scissors'],
+  ['Quality control', 'The output goes through your required checks before delivery.', 'shield'],
+  ['Revisions', 'Feedback gets organized and sent back into production.', 'refresh'],
+  ['Final delivery', 'You receive the finished content. Then you deliver it to your client.', 'send']
+];
+$('#flow-steps').innerHTML = FLOW.map(([t, d, ic], i) => `<div class="fstep" data-reveal style="transition-delay:${i * 110}ms"><span class="node${i === 4 ? ' last' : ''}">${ico(ic)}</span><div class="k">0${i + 1}</div><div class="t">${t}</div><p class="d">${d}</p></div>`).join('');
+$('#vflow').insertAdjacentHTML('beforeend', FLOW.map(([t, d], i) => `<div class="vstep" data-reveal><span class="node${i === 4 ? ' last' : ''}">${i + 1}</span><div><div class="t">${t}</div><p class="d">${d}</p></div></div>`).join(''));
+
+/* ---------- tracks ---------- */
+const TRACKS = [
+  ['Track A', 'Short-form content', ['Reels', 'Instagram videos', 'TikToks', 'YouTube Shorts', 'UGC', 'Talking-head content', 'Podcast clips', 'Ad creatives'], ''],
+  ['Track B', 'Long-form content', ['YouTube videos', 'Educational content', 'Interviews', 'Podcasts', 'Webinars', 'Courses'], ''],
+  ['Track C', 'Creative production', ['Motion graphics', '2D animation', '3D animation', 'VFX', 'CGI', 'AI-enhanced visuals', 'Premium talking-head edits', 'Custom requirements'], 'c']
+];
+$('#tracks').innerHTML = TRACKS.map(([k, h, items, c], i) => `<div class="track ${c}" data-reveal style="transition-delay:${i * 90}ms"><span class="k">${k.toUpperCase()}</span><h3>${h}</h3><div class="chips">${items.map(x => `<span class="chip">${ico('check')}${esc(x)}</span>`).join('')}</div></div>`).join('');
+
+/* ---------- media helpers ---------- */
+const isVideo = u => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u);
+function mediaEl(src, poster) {
+  if (isVideo(src)) return `<video muted playsinline loop preload="metadata" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ''}></video>`;
+  return `<img src="${esc(src)}" alt="" draggable="false" loading="lazy">`;
+}
+const SIL_V = '<svg class="sil" viewBox="0 0 90 160" preserveAspectRatio="xMidYMax meet"><circle cx="45" cy="74" r="17"/><path d="M8 160 C 10 120, 28 100, 45 100 C 62 100, 80 120, 82 160 Z"/></svg>';
+const SIL_SOLO = '<svg class="sil" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet"><circle cx="80" cy="40" r="13"/><path d="M48 90 C 50 66, 64 58, 80 58 C 96 58, 110 66, 112 90 Z"/></svg>';
+const SIL_DUO = '<svg class="sil" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet"><circle cx="44" cy="44" r="11"/><path d="M18 90 C 20 70, 31 62, 44 62 C 57 62, 68 70, 70 90 Z"/><circle cx="116" cy="44" r="11"/><path d="M90 90 C 92 70, 103 62, 116 62 C 129 62, 140 70, 142 90 Z"/></svg>';
+const rnd = (a, b) => Math.floor(Math.random() * (b - a)) + a;
+function shortArt(it, raw) {
+  let inner;
+  if (raw) inner = `<div class="frame-guides"></div><div class="rec"><i></i>REC 00:0${rnd(1, 9)}:${rnd(10, 59)}</div>`;
+  else if (it.kind === 'mg') inner = `<div class="mg"><i></i><i></i><b>${esc(it.mg[0])}</b><small>${esc(it.mg[1])}</small></div><div class="bar"><span></span></div>`;
+  else inner = `<div class="cap">${esc(it.cap[0])}<br><b>${esc(it.cap[1])}</b></div><div class="bar"><span></span></div>`;
+  return `<div class="art t-${it.tone}"><div class="glow"></div>${it.kind === 'mg' && !raw ? '' : SIL_V}${inner}</div>`;
+}
+function longArt(it, raw) {
+  const inner = raw
+    ? `<div class="frame-guides" style="inset:4cqw;border-radius:1.6cqw"></div><div class="rec" style="left:5cqw;bottom:5cqw;font-size:2.2cqw;gap:1.2cqw"><i style="width:1.6cqw;height:1.6cqw"></i>REC 00:4${rnd(0, 9)}:${rnd(10, 59)}</div>`
+    : `<div class="lower"><i></i><div><div class="a">${esc(it.lower[0])}</div><div class="b">${esc(it.lower[1])}</div></div></div><div class="chap"><span class="f"></span><span class="f"></span><span class="h"></span><span></span><span></span></div>`;
+  return `<div class="art t-${it.tone}"><div class="glow" style="width:46%"></div>${it.duo ? SIL_DUO : SIL_SOLO}${inner}</div>`;
+}
+function layer(it, kind, raw) {
+  const src = raw ? it.raw : it.final;
+  if (src) return mediaEl(src, it.poster);
+  return kind === 'short' ? shortArt(it, raw) : longArt(it, raw);
+}
+
+/* =====================================================================
+   SWIPE DECK · dating-app style, auto-swipes every 5 seconds
+   ===================================================================== */
+const REST = ['translate3d(0,0,0) rotate(0deg) scale(1)', 'translate3d(0,18px,0) rotate(-3deg) scale(.95)', 'translate3d(0,36px,0) rotate(3.5deg) scale(.9)', 'translate3d(0,36px,0) rotate(3.5deg) scale(.9)'];
+class Deck {
+  constructor(pane, kind, items) {
+    this.kind = kind; this.items = items; this.n = items.length;
+    this.top = 0; this.elapsed = 0; this.flying = false; this.drag = null; this.active = false; this.visible = false;
+    const label = kind === 'short' ? 'Short-Form' : 'Long-Form';
+    const cardHTML = (it, i, ghost) => `
+      <article class="scard${ghost ? ' ghost' : ''}${(it.raw || it.final) ? ' has-video' : ''}" ${ghost ? 'aria-hidden="true"' : `data-i="${i}" aria-roledescription="slide" aria-label="${esc(it.title)}, ${i + 1} of ${this.n}"`}>
+        <div class="smedia">
+          <div class="media-layer raw-layer">${ghost ? '' : layer(it, kind, true)}</div>
+          <div class="media-layer fin-layer">${ghost ? '' : layer(it, kind, false)}</div>
+          ${ghost ? '' : `<div class="stamp like" aria-hidden="true">Love it</div><div class="stamp nope" aria-hidden="true">Next</div>
+          <div class="vtoggle"><div><button type="button" data-v="raw" aria-pressed="false">Raw</button><button type="button" data-v="fin" aria-pressed="true">Final LBB Edit</button></div></div>
+          <span class="gplay" aria-hidden="true">${ico('play', 'ic ic-fill')}</span>`}
+        </div>
+        <div class="sfoot"><div><div class="k">${label} · ${String(i + 1).padStart(2, '0')} · ${esc(it.format)}</div><div class="t">${esc(it.title)}</div></div><span class="pos">${i + 1} / ${this.n}</span></div>
+      </article>`;
+    pane.innerHTML = `<div class="segs" aria-hidden="true">${items.map(() => '<span><i></i></span>').join('')}</div>
+      <div class="deck" tabindex="0" role="region" aria-label="${label} samples. Use left and right arrow keys to browse.">${cardHTML(items[0], 0, true)}${items.map((it, i) => cardHTML(it, i, false)).join('')}</div>
+      <div class="dial">
+        <button type="button" class="rb s" data-act="rewind" aria-label="Previous sample">${ico('undo')}</button>
+        <button type="button" class="rb m" data-act="nope" aria-label="Next sample">${ico('x')}</button>
+        <button type="button" class="rb m love" data-act="like" aria-label="Love it, next sample">${ico('heart')}</button>
+        <button type="button" class="rb s" data-act="next" aria-label="Skip to next sample">${ico('chev')}</button>
+      </div>`;
+    this.pane = pane; this.deck = $('.deck', pane); this.cards = $$('.scard:not(.ghost)', pane); this.segs = $$('.segs i', pane);
+    this.layout(); this.bind();
+    new IntersectionObserver(es => es.forEach(e => { this.visible = e.isIntersecting; this.syncVideo(); }), { threshold: .35 }).observe(this.deck);
+  }
+  depth(i) { return (i - this.top + this.n) % this.n; }
+  layout() {
+    this.cards.forEach((el, i) => {
+      const d = this.depth(i);
+      el.dataset.depth = d; el.style.zIndex = this.n - d; el.style.transform = REST[Math.min(d, 3)];
+      el.style.opacity = d < 3 ? 1 : 0; el.style.pointerEvents = d === 0 ? 'auto' : 'none';
+      el.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+      $$('button', el).forEach(b => b.tabIndex = d === 0 ? 0 : -1);
+      $$('.stamp', el).forEach(s => s.style.opacity = 0);
+    });
+    this.paintSegs(); this.syncVideo();
+  }
+  paintSegs() { const p = Math.min(1, this.elapsed / CONFIG.autoSwipeMs); this.segs.forEach((s, i) => s.style.width = (i < this.top ? 100 : i === this.top ? p * 100 : 0) + '%'); }
+  syncVideo() {
+    this.cards.forEach((el, i) => {
+      const live = this.active && this.visible && this.depth(i) === 0;
+      const showing = $(el.classList.contains('is-raw') ? '.raw-layer' : '.fin-layer', el);
+      $$('video', el).forEach(v => { if (live && v.closest('.media-layer') === showing) v.play().catch(() => {}); else v.pause(); });
+    });
+  }
+  fling(dir, auto) {
+    if (this.flying) return;
+    this.flying = true;
+    const el = this.cards[this.top], stamp = $(dir > 0 ? '.stamp.like' : '.stamp.nope', el);
+    const go = () => {
+      stamp.style.opacity = 1;
+      el.style.transition = 'transform .5s cubic-bezier(.3,.6,.25,1), opacity .45s ease';
+      el.style.transform = `translate3d(${dir * 150}%, ${auto ? -10 : 40}px, 0) rotate(${dir * 24}deg)`;
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.style.transition = 'none';
+        this.top = (this.top + 1) % this.n; this.elapsed = 0; this.layout();
+        void el.offsetHeight; el.style.transition = ''; this.flying = false;
+      }, 440);
+    };
+    if (auto && !REDUCED) {
+      el.style.transition = 'transform .32s cubic-bezier(.3,.6,.3,1)';
+      el.style.transform = `translate3d(${dir * 46}px, -6px, 0) rotate(${dir * 5}deg)`;
+      stamp.style.transition = 'opacity .3s'; stamp.style.opacity = .9;
+      setTimeout(go, 300);
+    } else go();
+  }
+  rewind() {
+    if (this.flying) return;
+    const prev = (this.top - 1 + this.n) % this.n, el = this.cards[prev];
+    el.style.transition = 'none'; el.style.transform = 'translate3d(-150%, 40px, 0) rotate(-24deg)'; el.style.opacity = 0; el.style.zIndex = this.n + 1;
+    void el.offsetHeight; el.style.transition = '';
+    this.top = prev; this.elapsed = 0; this.layout();
+  }
+  setView(el, v) {
+    el.classList.toggle('is-raw', v === 'raw');
+    $$('.vtoggle button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'));
+    this.elapsed = 0; this.syncVideo();
+  }
+  bind() {
+    this.pane.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.v) { this.setView(t.closest('.scard'), t.dataset.v); return; }
+      const a = t.dataset.act;
+      if (a === 'like') this.fling(1); else if (a === 'nope' || a === 'next') this.fling(-1); else if (a === 'rewind') this.rewind();
+    });
+    this.deck.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.fling(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.fling(-1); }
+    });
+    this.cards.forEach(el => {
+      el.addEventListener('pointerdown', e => {
+        if (el.dataset.depth !== '0' || this.flying || e.target.closest('button')) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        const next = this.cards[(this.top + 1) % this.n];
+        this.drag = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, el, next, like: $('.stamp.like', el), nope: $('.stamp.nope', el) };
+        el.style.transition = 'none'; next.style.transition = 'none'; el.classList.add('grabbing');
+        el.setPointerCapture && el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', e => {
+        const d = this.drag; if (!d || d.el !== el) return;
+        d.dx = e.clientX - d.x; const dy = (e.clientY - d.y) * .3;
+        el.style.transform = `translate3d(${d.dx}px, ${dy}px, 0) rotate(${d.dx / 14}deg)`;
+        d.like.style.opacity = Math.max(0, Math.min(1, d.dx / 110));
+        d.nope.style.opacity = Math.max(0, Math.min(1, -d.dx / 110));
+        const k = Math.min(1, Math.abs(d.dx) / 160);
+        d.next.style.transform = `translate3d(0,${18 * (1 - k)}px,0) rotate(${-3 * (1 - k)}deg) scale(${.95 + .05 * k})`;
+      });
+      const end = () => {
+        const d = this.drag; if (!d || d.el !== el) return;
+        this.drag = null; el.classList.remove('grabbing');
+        const v = d.dx / Math.max(1, performance.now() - d.t);
+        d.next.style.transition = '';
+        if (Math.abs(d.dx) > 100 || Math.abs(v) > .55) this.fling(Math.sign(d.dx) || 1);
+        else { el.style.transition = ''; this.layout(); }
+      };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    });
+  }
+  tick(dt, playing) {
+    if (!this.active || !this.visible || this.drag || this.flying || !playing || document.hidden) return;
+    this.elapsed += dt;
+    if (this.elapsed >= CONFIG.autoSwipeMs) { this.elapsed = CONFIG.autoSwipeMs; this.paintSegs(); this.fling(1, true); return; }
+    this.paintSegs();
+  }
+}
+const decks = { short: new Deck($('[data-pane="short"]'), 'short', CONFIG.samples.short), long: new Deck($('[data-pane="long"]'), 'long', CONFIG.samples.long) };
+$('#cnt-short').textContent = CONFIG.samples.short.length;
+$('#cnt-long').textContent = CONFIG.samples.long.length;
+decks.short.active = true;
+$$('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.tab;
+  $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+  $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== k);
+  Object.entries(decks).forEach(([kk, d]) => { d.active = kk === k; d.elapsed = 0; d.paintSegs(); d.syncVideo(); });
+}));
+let playing = !REDUCED;
+const autoBtn = $('#auto-btn');
+const paintAuto = () => {
+  autoBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
+  autoBtn.innerHTML = playing ? `${ico('pause')}<span>Auto-swipe every 5s · Pause</span>` : `${ico('playo')}<span>Auto-swipe paused · Resume</span>`;
+};
+autoBtn.addEventListener('click', () => { playing = !playing; paintAuto(); });
+paintAuto();
+let last = performance.now();
+(function loop(now) { const dt = Math.min(100, now - last); last = now; decks.short.tick(dt, playing); decks.long.tick(dt, playing); requestAnimationFrame(loop); })(last);
+
+/* ---------- testimonials (hidden until filled) ---------- */
+(function quotes() {
+  const list = CONFIG.testimonials.filter(t => t && t.quote && t.name);
+  if (!list.length) return;
+  const el = $('#quotes'); el.hidden = false;
+  el.innerHTML = list.map(t => `<figure class="quote"><p>“${esc(t.quote)}”</p><figcaption class="who"><b>${esc(t.name)}</b>${esc(t.role || '')}</figcaption></figure>`).join('');
+})();
+
+/* ---------- margin estimator ---------- */
+(function estimator() {
+  const RATE = 25, est = $('#est'), price = $('#e-price'), vids = $('#e-vids');
+  function upd() {
+    const p = +price.value, v = +vids.value, prod = v * RATE, keep = p - prod;
+    $('#o-price').textContent = money(p); $('#o-vids').textContent = v;
+    $('#o-prod').textContent = money(prod); $('#o-keep').textContent = money(keep);
+    const pr = Math.min(100, prod / p * 100);
+    $('#b-pr').style.width = pr + '%'; $('#b-kp').style.width = Math.max(0, 100 - pr) + '%';
+    est.classList.toggle('neg', keep < 0);
+  }
+  price.addEventListener('input', upd); vids.addEventListener('input', upd); upd();
+})();
+document.addEventListener('click', e => {
+  const a = e.target.closest('.js-est'); if (!a) return;
+  e.preventDefault();
+  window.scrollTo({ top: $('#est').getBoundingClientRect().top + scrollY - 100, behavior: REDUCED ? 'auto' : 'smooth' });
+});
+
+/* ---------- who it's for ---------- */
+const WHO = [
+  { t: 'Agencies', h: 'You sell social media management, paid ads, branding or marketing.', d: 'Your clients need content. You don\'t want a huge editing department.', r: 'LBB becomes your production backend.' },
+  { t: 'Social media managers', h: 'You manage multiple clients. Every client needs consistent content.', d: 'You don\'t want to spend your week chasing editors.', r: 'Send production to LBB.' },
+  { t: 'Creators & coaches', h: 'You shoot regularly. You have a mountain of footage.', d: 'You know you should publish more. Editing is the bottleneck.', r: 'We take the footage. You focus on creating.' },
+  { t: 'Video production companies', h: 'You win the project. We help you fulfill it.', d: 'Your client and your brand remain yours.', r: 'Your production capacity increases.' }
+];
+$('#who-tabs').innerHTML = WHO.map((w, i) => `<button role="tab" type="button" aria-selected="${i === 0}" data-who="${i}">${esc(w.t)}</button>`).join('');
+function setWho(i, animate) {
+  const w = WHO[i];
+  const paint = () => {
+    $('#who-k').textContent = `${String(i + 1).padStart(2, '0')} / 04 · ${w.t.toUpperCase()}`;
+    $('#who-h').textContent = w.h; $('#who-d').textContent = w.d;
+    $('#who-r').innerHTML = `${ico('arrow')}${esc(w.r)}`;
+    $('#who-a').classList.remove('swap'); $('#who-b').classList.remove('swap');
+  };
+  $$('[data-who]').forEach(b => b.setAttribute('aria-selected', +b.dataset.who === i ? 'true' : 'false'));
+  if (!animate) return paint();
+  $('#who-a').classList.add('swap'); $('#who-b').classList.add('swap'); setTimeout(paint, 220);
+}
+$('#who-tabs').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) setWho(+b.dataset.who, true); });
+setWho(0, false);
+
+/* ---------- production plan form ---------- */
+(function planForm() {
+  const root = $('#form');
+  const SELL = ['Social media management', 'Paid ads / marketing', 'Creator / coach content', 'Video production', 'Other'];
+  const VOL = ['Under 20', '20 to 50', '50 to 100', '100+'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const TIMES = ['10:00 AM', '11:30 AM', '1:00 PM', '3:30 PM', '5:00 PM', '6:30 PM'];
+  const days = []; const dd = new Date();
+  while (days.length < 5) { dd.setDate(dd.getDate() + 1); if (dd.getDay() % 6) days.push(new Date(dd)); }
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').replace(/_/g, ' ');
+  const s = { name: '', sell: null, vol: null, slow: '', sched: false, day: null, time: null, done: null };
+  const slot = () => s.day != null && s.time != null ? `${DOW[days[s.day].getDay()]}, ${MON[days[s.day].getMonth()]} ${days[s.day].getDate()} at ${TIMES[s.time]} (${tz})` : '';
+  const progress = () => [s.name.trim(), s.sell != null, s.vol != null, s.slow.trim()].filter(Boolean).length / 4 * 100;
+  const message = withSlot => [
+    'Hi LBB, here is my production plan request.', '',
+    `Name / agency: ${s.name.trim()}`,
+    `What we sell: ${SELL[s.sell]}`,
+    `Videos per month: ${VOL[s.vol]}`,
+    `What's slowing us down: ${s.slow.trim() || 'Not specified'}`,
+    ...(withSlot && slot() ? ['', `Preferred call time: ${slot()}`] : [])
+  ].join('\n');
+  function render() {
+    if (s.done) {
+      root.innerHTML = `<div class="done"><div class="ring">${ico('check')}</div><h3>${s.done === 'wa' ? 'Plan request ready.' : 'Call request ready.'}</h3>
+        <p>${s.done === 'booking' ? 'Confirm your slot in the scheduling tab we just opened.' : 'Hit send in WhatsApp and our team takes it from there.'}</p>
+        <button type="button" class="btn btn-ghost btn-sm" data-reset style="margin-top:22px">Edit my answers</button></div>`;
+      return;
+    }
+    root.innerHTML = `
+      <div class="form-h"><span class="t">Your production plan</span><span class="s">Takes 30 seconds. Goes straight to our team.</span></div>
+      <div class="f-prog"><i style="width:${progress()}%"></i></div>
+      <div class="q"><label class="ql" for="f-name">Your name and agency</label><input id="f-name" class="field" autocomplete="organization" placeholder="e.g. Sam, Northside Media" value="${esc(s.name)}"></div>
+      <div class="q"><span class="ql"><span>01</span>What are you selling?</span><div class="opts" id="o-sell">${SELL.map((x, i) => `<button type="button" class="opt-b" data-sell="${i}" aria-pressed="${s.sell === i}">${x}</button>`).join('')}</div></div>
+      <div class="q"><span class="ql"><span>02</span>How many videos a month?</span><div class="opts" id="o-vol">${VOL.map((x, i) => `<button type="button" class="opt-b" data-vol="${i}" aria-pressed="${s.vol === i}">${x}</button>`).join('')}</div></div>
+      <div class="q"><label class="ql" for="f-slow"><span>03</span>What's slowing you down? <em>(optional)</em></label><textarea id="f-slow" class="field" placeholder="Editors ghosting, missed deadlines, can't take bigger contracts...">${esc(s.slow)}</textarea></div>
+      <p class="f-err" id="f-err">Add your name, what you sell and your monthly volume so we can build your plan.</p>
+      <div class="sched${s.sched ? ' show' : ''}">
+        <span class="ql" style="display:flex;justify-content:space-between;gap:10px">Pick a day <em>${esc(tz)}</em></span>
+        <div class="opts days">${days.map((x, i) => `<button type="button" class="opt-b day" data-day="${i}" aria-pressed="${s.day === i}"><small>${DOW[x.getDay()]}</small><b>${x.getDate()}</b><small>${MON[x.getMonth()]}</small></button>`).join('')}</div>
+        <span class="ql" style="margin-top:18px">Pick a time</span>
+        <div class="opts times">${TIMES.map((t, i) => `<button type="button" class="opt-b" data-time="${i}" aria-pressed="${s.time === i}">${t}</button>`).join('')}</div>
+        <button type="button" class="btn" data-confirm style="width:100%;margin-top:20px">${ico('cal')}Request this call on WhatsApp</button>
+      </div>
+      <div class="f-btns"${s.sched ? ' style="display:none"' : ''}>
+        <button type="button" class="btn" data-wa>${ico('msg')}Send on WhatsApp</button>
+        <button type="button" class="btn btn-ghost" data-call>${ico('cal')}Pick a call time</button>
+      </div>
+      <p class="f-note">Let's build your production backend.</p>`;
+  }
+  function valid() {
+    const ok = !!(s.name.trim() && s.sell != null && s.vol != null);
+    $('#f-name', root).classList.toggle('err', !s.name.trim());
+    $('#o-sell', root).classList.toggle('err', s.sell == null);
+    $('#o-vol', root).classList.toggle('err', s.vol == null);
+    $('#f-err', root).classList.toggle('show', !ok);
+    return ok;
+  }
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sell != null) s.sell = +b.dataset.sell;
+    else if (b.dataset.vol != null) s.vol = +b.dataset.vol;
+    else if (b.dataset.day != null) s.day = +b.dataset.day;
+    else if (b.dataset.time != null) s.time = +b.dataset.time;
+    else if (b.hasAttribute('data-reset')) s.done = null;
+    else if (b.hasAttribute('data-wa')) { if (!valid()) return; window.open(waLink(message(false)), '_blank', 'noopener'); s.done = 'wa'; }
+    else if (b.hasAttribute('data-call')) {
+      if (!valid()) return;
+      if (CONFIG.bookingUrl) {
+        const u = new URL(CONFIG.bookingUrl);
+        u.searchParams.set('name', s.name.trim());
+        u.searchParams.set('a1', `${SELL[s.sell]} · ${VOL[s.vol]} videos/month${s.slow.trim() ? ' · ' + s.slow.trim() : ''}`);
+        window.open(u.toString(), '_blank', 'noopener'); s.done = 'booking';
+      } else s.sched = true;
+    }
+    else if (b.hasAttribute('data-confirm')) {
+      if (s.day == null || s.time == null) { const er = $('#f-err', root); er.textContent = 'Pick a day and a time for your call.'; er.classList.add('show'); return; }
+      window.open(waLink(message(true)), '_blank', 'noopener'); s.done = 'call';
+    } else return;
+    const wasCall = b.hasAttribute('data-call');
+    render();
+    if (wasCall && s.sched && !s.done) $('.sched', root).scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest' });
+  });
+  root.addEventListener('input', e => {
+    if (e.target.id === 'f-name') { s.name = e.target.value; e.target.classList.remove('err'); }
+    if (e.target.id === 'f-slow') s.slow = e.target.value;
+    const bar = $('.f-prog i', root); if (bar) bar.style.width = progress() + '%';
+  });
+  render();
+})();
+
+/* ---------- FAQ ---------- */
+const FAQ = [
+  ['Will my clients know you’re involved?', 'No. LBB can operate as a white-label backend so your client-facing relationship remains with your business.'],
+  ['Can you work with our existing editing style?', 'Yes. Send us references, examples, brand guidelines and previous edits. We build that context into the project so production moves toward your standard from the first video.'],
+  ['Can you handle bulk volume?', 'Yes. With 27 professional editors on one workflow, we build a production structure around your volume, style and deadlines. We confirm capacity before we commit to a timeline.'],
+  ['Do you only edit short-form videos?', 'No. We handle short-form, long-form and creative production: Reels, YouTube, podcasts, courses, webinars, motion graphics, 2D and 3D animation, VFX, CGI and AI-enhanced visuals.'],
+  ['Can I use LBB only when my internal team is overloaded?', 'Yes. Use LBB as a backup team when your editors are full, as a capacity team when you close more work, or as a specialist team for skills you don\'t have in-house.'],
+  ['Do you work directly with our clients?', 'Only if you want us to. By default you stay the client-facing company. We work through you, and your client never sees our name.'],
+  ['How much does it cost?', 'Editing starts from $25 per professionally edited video, with 2 revision rounds included. Final pricing depends on volume, complexity, style, turnaround and creative requirements.'],
+  ['What’s the first step?', 'Fill in your production plan or book a call. We look at your volume, style, turnaround and workflow, then tell you whether LBB makes sense. If it doesn\'t, we\'ll say so.']
+];
+$('#faq-list').innerHTML = FAQ.map(([q, a], i) => `
+  <div class="qa${i === 0 ? ' open' : ''}">
+    <button type="button" aria-expanded="${i === 0}" aria-controls="faq-${i}">“${esc(q)}”<span class="pm">${ico('plus')}</span></button>
+    <div class="ans" id="faq-${i}" role="region"><div><p>${esc(a).replace(/^(Yes\.|No\.|Only if you want us to\.)/, '<b>$1</b>')}</p></div></div>
+  </div>`).join('');
+$('#faq-list').addEventListener('click', e => {
+  const b = e.target.closest('.qa > button'); if (!b) return;
+  const qa = b.parentElement, open = !qa.classList.contains('open');
+  $$('.qa', $('#faq-list')).forEach(x => { x.classList.remove('open'); $('button', x).setAttribute('aria-expanded', 'false'); });
+  if (open) { qa.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+});
+
+/* ---------- reveal / count ---------- */
+function countUp(el) {
+  const target = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now(), dur = 1600;
+  if (REDUCED) { el.textContent = target.toLocaleString('en-US') + suf; return; }
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(target * e).toLocaleString('en-US') + suf; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target; el.classList.add('in');
+  if (el.dataset.count) countUp(el);
+  io.unobserve(el);
+}), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+$$('[data-reveal],.mark,[data-count],.strike').forEach(el => io.observe(el));
+
+/* ---------- scroll progress + sticky ---------- */
+const sticky = $('#sticky');
+let raf = null;
+function onScroll() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = null;
+    const vh = innerHeight;
+    $$('[data-progress]').forEach(el => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--p', Math.max(0, Math.min(1, (vh * .85 - r.top) / (r.height + vh * .35))).toFixed(3));
+    });
+    const over = sel => { const r = $(sel).getBoundingClientRect(); return r.top < vh - 90 && r.bottom > 90; };
+    const show = scrollY > vh * .9 && !over('.deck-col') && !over('#plan') && !over('#final');
+    sticky.classList.toggle('show', show);
+    sticky.setAttribute('aria-hidden', show ? 'false' : 'true');
+    $$('a', sticky).forEach(a => a.tabIndex = show ? 0 : -1);
+  });
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+</script>
+</body>
+</html>

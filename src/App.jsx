@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import createGlobe from 'cobe';
 import PurosatvaStrategy from './components/PurosatvaStrategy';
+import LandingV1 from './components/LandingV1';
+
 
 // --- COMPONENTS ---
 
@@ -1547,6 +1549,7 @@ function App() {
         <div className="bg-noise" />
 
         <Routes>
+          <Route path="/landing-v1" element={<LandingV1 />} />
           <Route path="/strategy/purosatva" element={<PurosatvaStrategy />} />
           <Route path="*" element={
             <>

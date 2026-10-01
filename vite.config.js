@@ -6,6 +6,27 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'serve-landing-v1',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const pathname = req.url?.split('?')[0];
+          if (pathname === '/landing-v1' || pathname === '/landing-v1/') {
+            req.url = '/landing-v1/index.html' + (req.url.includes('?') ? '?' + req.url.split('?')[1] : '');
+          }
+          next();
+        });
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const pathname = req.url?.split('?')[0];
+          if (pathname === '/landing-v1' || pathname === '/landing-v1/') {
+            req.url = '/landing-v1/index.html' + (req.url.includes('?') ? '?' + req.url.split('?')[1] : '');
+          }
+          next();
+        });
+      }
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon/favicon.ico', 'favicon/apple-touch-icon.png'],
