@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | Let's Build Brand (LBB)",
+  title: "Privacy Policy | Lets Build Brand LLP",
   description:
-    "Privacy Policy for Let's Build Brand (LBB), covering Meta Lead Ads, website enquiries, CRM, data deletion, UK GDPR, and PECR.",
+    "Privacy Policy for Lets Build Brand LLP, covering Meta Lead Ads, website enquiries, CRM, retention defaults, consent-based marketing, UK GDPR, and PECR.",
   alternates: {
     canonical: "https://letsbuildbrand.com/privacy-policy",
   },
@@ -24,7 +24,10 @@ export default function PrivacyPolicyPage() {
             <Link href="/" className="text-slate-300 hover:text-white transition-colors">
               Home
             </Link>
-            <Link href="/landing-video-editing" className="text-slate-300 hover:text-white transition-colors">
+            <Link
+              href="/landing-video-editing"
+              className="text-slate-300 hover:text-white transition-colors"
+            >
               Services
             </Link>
           </nav>
@@ -41,7 +44,7 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className="mt-3 text-sm text-slate-400">
-              Lets Build Brand LLP | Website: https://letsbuildbrand.com
+              Lets Build Brand LLP | Website: https://letsbuildbrand.com | Effective Date: December 7, 2026
             </p>
           </div>
 
@@ -90,81 +93,155 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-white">
-              3. Website Enquiries, Booking, CRM, and Service Delivery
+              3. Website Enquiries, Booking, Communications, and Marketing
             </h2>
             <p className="leading-relaxed text-slate-300">
-              We also collect personal data when you contact us through our website, schedule an
-              appointment, communicate with us via email, or engage us for services. This
-              information is used to:
+              We collect personal data when you contact us through our website, schedule an
+              appointment, communicate with us via email, or engage us for services. We clearly
+              distinguish operational and contractual communications from optional promotional
+              marketing:
             </p>
             <ul className="list-disc space-y-2 pl-6 text-slate-300">
-              <li>Respond to enquiries and provide requested proposals or consultations.</li>
-              <li>Schedule and manage discovery calls and client meetings.</li>
-              <li>Maintain accurate records in our CRM and project management systems.</li>
-              <li>Send service-related email communications, updates, and deliverables.</li>
-              <li>Fulfill contractual obligations and deliver creative and brand services.</li>
+              <li>
+                <strong>Operational and Service Communications:</strong> Responses to submitted
+                enquiries, appointment-related communications, proposal and agreement
+                communications, payment and transactional notifications, and client onboarding
+                and service delivery.
+              </li>
+              <li>
+                <strong>Optional Promotional Marketing:</strong> Submitting an enquiry, booking
+                an appointment, or becoming a client is not treated as automatic consent to
+                promotional marketing. Promotional marketing communications are sent only where
+                you have provided freely given, specific, and informed consent, which is recorded
+                and can be withdrawn at any time.
+              </li>
             </ul>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">4. Third-Party Processors</h2>
+            <h2 className="text-xl font-semibold text-white">
+              4. Cookies, Meta Pixel, and Consent Withdrawal
+            </h2>
             <p className="leading-relaxed text-slate-300">
-              To operate our business and deliver services, we may share personal data with
-              trusted third-party service providers (processors) strictly as necessary, including:
+              We use non-essential advertising cookies and measurement tools (Meta Pixel) only
+              after you provide explicit consent through our cookie consent banner. When
+              consented, Meta Pixel helps us measure website visits and advertising
+              effectiveness.
+            </p>
+            <p className="leading-relaxed text-slate-300">
+              You can accept, reject, or withdraw your consent at any time using the{" "}
+              <strong>Cookie Settings</strong> button in the website footer, which reopens the
+              consent banner. Withdrawing or rejecting consent prevents subsequent Meta Pixel
+              tracking and calls Meta&apos;s consent revocation signal. You may also clear any
+              previously stored cookies directly through your browser settings.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-white">5. Third-Party Service Providers</h2>
+            <p className="leading-relaxed text-slate-300">
+              To operate our business and deliver services, we use third-party service providers
+              strictly as necessary. We distinguish currently active services from planned
+              integrations:
             </p>
             <ul className="list-disc space-y-2 pl-6 text-slate-300">
-              <li>Meta Platforms (for Lead Ads delivery and lead retrieval).</li>
-              <li>Website hosting, cloud infrastructure, and analytics providers.</li>
-              <li>CRM, appointment scheduling, and email communication platforms.</li>
+              <li>
+                <strong>Active Website, Advertising, and Infrastructure:</strong> Vercel
+                (website hosting), Meta Platforms (Meta Pixel deployed with consent controls for
+                advertising measurement), Google Workspace (Google Sheets, Drive, Docs, Gmail,
+                Calendar, Meet for CRM, documents, and communications), Cal.com (appointment
+                scheduling), Zoho Mail (official business email), Wise (payment processing),
+                Telegram (internal Founder operational notifications, such as lead and booking
+                alerts containing contact name and enquiry summary), and cloud/database
+                infrastructure (Railway, n8n, and Supabase).
+              </li>
+              <li>
+                <strong>Configured / Pending Production Rollout:</strong> Meta Lead Ads
+                (integration configured, pending production acceptance) and Resend (connected and
+                internally tested, with production transactional email automation pending).
+              </li>
             </ul>
             <p className="leading-relaxed text-slate-300">
-              These providers are only permitted to process your data on our instructions and for
-              the purposes described in this policy.
+              These providers process personal data only as necessary to perform services on our
+              behalf or in accordance with their respective roles as independent controllers.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-white">
-              5. UK GDPR and PECR Compliance
+              6. UK GDPR, EU GDPR, PECR, and Applicable Laws
             </h2>
             <p className="leading-relaxed text-slate-300">
-              Where the UK General Data Protection Regulation (UK GDPR) and the Privacy and
-              Electronic Communications Regulations (PECR) apply, we process personal data under
-              lawful bases including your consent, performance of a contract (or steps prior to
-              entering a contract), and our legitimate business interests in responding to
-              enquiries and operating our services.
+              Where the UK General Data Protection Regulation (UK GDPR), EU GDPR, and the Privacy
+              and Electronic Communications Regulations (PECR) apply, we process personal data
+              under lawful bases including your consent, performance of a contract (or steps
+              prior to entering a contract), compliance with legal obligations, and our
+              legitimate business interests in responding to enquiries and operating our services.
             </p>
             <p className="leading-relaxed text-slate-300">
               In accordance with PECR, we only send electronic marketing communications where
               permitted by law, and you may opt out or unsubscribe at any time. If you are in the
-              UK, you also have the right to lodge a complaint with the Information
-              Commissioner&apos;s Office (ICO).
+              UK, you have the right to lodge a complaint with the Information Commissioner&apos;s
+              Office (ICO) at{" "}
+              <a
+                href="https://ico.org.uk/make-a-complaint/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-orange-400 underline hover:text-orange-300"
+              >
+                https://ico.org.uk/make-a-complaint/
+              </a>
+              .
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-white">
-              6. Data Retention, Security, and International Processing
+              7. Data Retention, Security, and International Processing
             </h2>
             <p className="leading-relaxed text-slate-300">
-              <strong>Retention:</strong> We retain personal data only for as long as necessary
-              to fulfill the purposes for which it was collected, including responding to
-              enquiries, delivering services, and meeting applicable legal or accounting
-              requirements.
+              <strong>Retention Defaults:</strong> Subject to applicable legal and statutory
+              obligations, our business retention defaults are:
+            </p>
+            <ul className="list-disc space-y-2 pl-6 text-slate-300">
+              <li>
+                <strong>Unconverted leads and enquiries:</strong> 12 months after last meaningful
+                interaction.
+              </li>
+              <li>
+                <strong>Former client project records:</strong> 24 months after project
+                completion or contract termination.
+              </li>
+              <li>
+                <strong>Accounting and financial records:</strong> 8 financial years, subject to
+                statutory requirements.
+              </li>
+              <li>
+                <strong>Technical and automation logs:</strong> 90 days from creation.
+              </li>
+              <li>
+                <strong>Inactive marketing contacts:</strong> 24 months after last meaningful
+                engagement.
+              </li>
+            </ul>
+            <p className="leading-relaxed text-slate-300">
+              We may retain data longer where required by law, to resolve disputes, or for fraud
+              prevention. Where you opt out of marketing, we retain only the minimum necessary
+              suppression information to respect your opt-out preference.
             </p>
             <p className="leading-relaxed text-slate-300">
               <strong>Security:</strong> We implement reasonable technical and organizational
               measures to protect personal data against unauthorized access, loss, or misuse.
             </p>
             <p className="leading-relaxed text-slate-300">
-              <strong>International Data Processing:</strong> LBB operates across India and the
-              United States. Your data may be transferred to and processed in countries outside
-              your jurisdiction, subject to appropriate safeguards.
+              <strong>International Data Processing:</strong> International service providers
+              used to operate our website and business workflows may process personal
+              information outside your country of residence.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">7. Your Privacy Rights</h2>
+            <h2 className="text-xl font-semibold text-white">8. Your Privacy Rights</h2>
             <p className="leading-relaxed text-slate-300">
               Depending on your location, you may have the right to:
             </p>
@@ -172,13 +249,17 @@ export default function PrivacyPolicyPage() {
               <li>Request access to the personal data we hold about you.</li>
               <li>Request correction of inaccurate or incomplete personal data.</li>
               <li>Request deletion of your personal data.</li>
+              <li>Request data portability where applicable.</li>
               <li>Object to or request restriction of processing.</li>
               <li>Withdraw consent where processing is based on consent.</li>
             </ul>
           </section>
 
-          <section id="data-deletion" className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-6">
-            <h2 className="text-xl font-semibold text-white">8. Data Deletion Instructions</h2>
+          <section
+            id="data-deletion"
+            className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-6"
+          >
+            <h2 className="text-xl font-semibold text-white">9. Data Deletion Instructions</h2>
             <p className="leading-relaxed text-slate-300">
               You may request deletion of your personal data (including any data submitted via
               Meta Lead Ads) at any time by emailing{" "}
@@ -203,7 +284,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">9. Contact Information</h2>
+            <h2 className="text-xl font-semibold text-white">10. Contact Information</h2>
             <p className="leading-relaxed text-slate-300">
               If you have any questions about this Privacy Policy or how we handle your data,
               please contact us:
@@ -228,10 +309,6 @@ export default function PrivacyPolicyPage() {
               <p>
                 <strong>India Headquarters:</strong> 201, Wing-B, Cube Vastu, Kanchanwadi,
                 Chhatrapati Sambhajinagar (Aurangabad), Maharashtra - 431011, India
-              </p>
-              <p>
-                <strong>USA Office:</strong> 555 California Street, Suite 4900, San Francisco, CA
-                94104, United States
               </p>
             </div>
           </section>
