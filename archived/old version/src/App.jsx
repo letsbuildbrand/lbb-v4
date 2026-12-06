@@ -1327,7 +1327,7 @@ const Footer = ({ onNavigate }) => {
         <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-600 font-mono">
           <div>&copy; {new Date().getFullYear()} Let's Build Brand. All rights reserved.</div>
           <div className="flex gap-8">
-            <button onClick={() => onNavigate('privacy')} className="hover:text-gray-400 transition-colors uppercase">PRIVACY POLICY</button>
+            <a href="/privacy-policy" className="hover:text-gray-400 transition-colors uppercase">PRIVACY POLICY</a>
             <button onClick={() => onNavigate('terms')} className="hover:text-gray-400 transition-colors uppercase">TERMS OF SERVICE</button>
           </div>
         </div>
