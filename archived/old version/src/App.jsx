@@ -394,9 +394,9 @@ const Marquee = () => {
 
   return (
     <div className="py-8 border-y border-white/5 bg-black/20 overflow-hidden">
-      <div className="flex animate-scroll whitespace-nowrap">
+      <div className="flex w-max animate-scroll whitespace-nowrap">
         {[...simpleTools, ...simpleTools, ...simpleTools, ...simpleTools].map((tool, i) => (
-          <div key={i} className="mx-8 flex items-center gap-3 opacity-50 hover:opacity-100 transition-opacity">
+          <div key={i} className="mx-8 flex shrink-0 items-center gap-3 opacity-50 hover:opacity-100 transition-opacity">
             <span className="text-2xl font-display font-bold text-white uppercase tracking-tight">
               {tool}
             </span>
