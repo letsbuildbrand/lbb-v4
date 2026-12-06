@@ -1328,6 +1328,7 @@ const Footer = ({ onNavigate }) => {
           <div>&copy; {new Date().getFullYear()} Let's Build Brand. All rights reserved.</div>
           <div className="flex gap-8">
             <a href="/privacy-policy" className="hover:text-gray-400 transition-colors uppercase">PRIVACY POLICY</a>
+            <button type="button" onClick={() => window.lbbOpenConsentBanner && window.lbbOpenConsentBanner()} className="hover:text-gray-400 transition-colors uppercase">COOKIE SETTINGS</button>
             <button onClick={() => onNavigate('terms')} className="hover:text-gray-400 transition-colors uppercase">TERMS OF SERVICE</button>
           </div>
         </div>
