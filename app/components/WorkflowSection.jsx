@@ -92,7 +92,7 @@ export default function WorkflowSection() {
         <div className="flex justify-center">
           <div className="w-full sm:w-auto p-1.5 rounded-full border-2 border-dotted border-[#f97316]/55 flex sm:inline-flex items-center justify-center">
             <a
-              href="#book-call"
+              href="https://cal.com/video-editing/lbb-free-discovery-call" target="_blank" rel="noopener noreferrer"
               className="w-full sm:w-auto min-w-[260px] sm:min-w-[360px] relative inline-flex items-center justify-center px-10 sm:px-20 py-4 text-base sm:text-lg font-bold rounded-full text-white gradient-brand shadow-lg shadow-orange-900/20 hover:brightness-105 transition-all max-sm:min-w-0 max-sm:px-6"
             >
               <span>Book 10 min Call</span>

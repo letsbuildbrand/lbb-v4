@@ -147,7 +147,7 @@ export default function ClientTestimonialsSection() {
         <div className="mt-16 flex justify-center">
           <div className="flex w-full items-center justify-center rounded-full border-2 border-dotted border-[#f97316]/55 p-1.5 sm:w-auto sm:inline-flex">
             <a
-              href="#book-call"
+              href="https://cal.com/video-editing/lbb-free-discovery-call" target="_blank" rel="noopener noreferrer"
               className="gradient-brand relative inline-flex w-full items-center justify-center rounded-full px-8 py-3.5 text-base font-bold text-white shadow-lg shadow-orange-900/20 transition-all hover:brightness-105 sm:w-auto sm:min-w-[360px] sm:px-12 sm:text-lg"
             >
               <span>Book 10 min Call</span>

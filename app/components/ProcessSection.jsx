@@ -211,7 +211,7 @@ export default function ProcessSection() {
         <div className="mt-8 sm:mt-12 flex justify-center z-20 relative">
           <div className="w-full sm:w-auto p-1.5 rounded-full border-2 border-dotted border-[#f97316]/55 flex sm:inline-flex items-center justify-center">
             <a
-              href="#book-call"
+              href="https://cal.com/video-editing/lbb-free-discovery-call" target="_blank" rel="noopener noreferrer"
               className="w-full sm:w-auto relative inline-flex items-center justify-center px-8 sm:px-12 py-3.5 text-base sm:text-lg font-bold rounded-full text-white gradient-brand hover:brightness-105 transition-all duration-300 shadow-lg shadow-orange-900/20"
             >
               <span>Get Started With LBB Edit</span>
