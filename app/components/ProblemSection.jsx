@@ -94,7 +94,7 @@ export default function ProblemSection() {
               href="https://cal.com/video-editing/lbb-free-discovery-call" target="_blank" rel="noopener noreferrer"
               className="w-full sm:w-auto min-w-[260px] sm:min-w-[360px] relative inline-flex items-center justify-center px-10 sm:px-20 py-4 text-base sm:text-lg font-bold rounded-full text-white gradient-brand shadow-lg shadow-orange-900/20 hover:brightness-105 transition-all"
             >
-              <span>Book 10 min Call</span>
+              <span>Book 15 min Call</span>
               <ArrowRight className="w-5 h-5 ml-2.5" />
             </a>
           </div>

@@ -12,7 +12,7 @@ self.addEventListener("activate", (event) => {
         const keys = await caches.keys();
         await Promise.all(
           keys.map((key) => {
-            if (key !== VIDEO_CACHE) {
+            if (key.startsWith("workbox-precache") || key.startsWith("lbb-app-")) {
               return caches.delete(key);
             }
             return Promise.resolve();
