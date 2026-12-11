@@ -119,7 +119,7 @@ export async function POST(request) {
     const authHeader = process.env.N8N_ENQUIRY_AUTH_HEADER || "x-api-key";
     const authSecret = process.env.N8N_ENQUIRY_AUTH_SECRET;
 
-    if (!webhookUrl) {
+    if (!webhookUrl || !authSecret) {
       return NextResponse.json(
         {
           ok: false,
@@ -142,7 +142,7 @@ export async function POST(request) {
       company_name: companyName || null,
       service,
       requirements,
-      source: body.source || "website",
+      source: "website",
       utm: body.utm || {},
       page_url: body.pageUrl || null,
       submitted_at: new Date().toISOString(),
