@@ -1466,20 +1466,78 @@ const Home = ({ onOpenModal }) => (
 );
 
 const BookingModal = ({ isOpen, onClose }) => {
+  const [activeTab, setActiveTab] = useState('book');
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    company: '',
+    service: 'Video Editing',
+    requirements: '',
+    website: '',
+  });
+  const [status, setStatus] = useState('idle'); // idle | loading | success | error
+  const [feedback, setFeedback] = useState('');
+
   // Reset state when modal opens/closes
   useEffect(() => {
     if (isOpen) {
-      // Prevent background scrolling
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
     }
-
-    // Cleanup on unmount
     return () => {
       document.body.style.overflow = 'unset';
     };
   }, [isOpen]);
+
+  const handleEnquirySubmit = async (e) => {
+    e.preventDefault();
+    if (status === 'loading') return;
+
+    setStatus('loading');
+    setFeedback('');
+
+    const params = new URLSearchParams(window.location.search);
+    const utm = {};
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
+      const val = params.get(key);
+      if (val) utm[key] = val;
+    }
+
+    try {
+      const res = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          source: 'website_modal',
+          utm,
+          pageUrl: window.location.href,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setStatus('error');
+        setFeedback(data.error || 'Unable to submit your enquiry. Please try again.');
+        return;
+      }
+      setStatus('success');
+      setFeedback(data.message || 'Your enquiry has been received.');
+      setFormData({
+        fullName: '',
+        email: '',
+        phone: '',
+        company: '',
+        service: 'Video Editing',
+        requirements: '',
+        website: '',
+      });
+    } catch (err) {
+      setStatus('error');
+      setFeedback('Network error. Please check your connection and try again.');
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -1497,37 +1555,214 @@ const BookingModal = ({ isOpen, onClose }) => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white w-full max-w-5xl rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[85vh]"
+              className="relative bg-slate-950 border border-white/10 w-full max-w-5xl rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[85vh]"
             >
-              <button
-                onClick={onClose}
-                className="absolute top-4 right-4 text-gray-500 hover:text-black z-10 bg-white/50 backdrop-blur-sm p-2 rounded-full transition-colors"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              <div className="flex-1 w-full h-full bg-white">
-                <iframe
-                  src="https://www.cal.id/lbb-us"
-                  style={{ border: 0 }}
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  className="w-full h-full"
-                  title="Schedule Appointment"
-                ></iframe>
-              </div>
-
-              <div className="p-3 text-center bg-gray-900 border-t border-gray-800">
-                <a
-                  href="https://www.cal.id/lbb-us"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-gray-200 hover:text-orange underline transition-colors"
+              <div className="flex items-center justify-between px-6 py-3 bg-slate-900 border-b border-white/10">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('book')}
+                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                      activeTab === 'book'
+                        ? 'bg-orange text-white'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    Book a Call
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('enquiry')}
+                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                      activeTab === 'enquiry'
+                        ? 'bg-orange text-white'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    Send an Enquiry
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="text-gray-400 hover:text-white p-2 rounded-full transition-colors"
                 >
-                  Click here if booking window doesn't open automatically
-                </a>
+                  <X className="w-5 h-5" />
+                </button>
               </div>
+
+              {activeTab === 'book' ? (
+                <>
+                  <div className="flex-1 w-full h-full bg-white">
+                    <iframe
+                      src="https://www.cal.id/lbb-us"
+                      style={{ border: 0 }}
+                      width="100%"
+                      height="100%"
+                      frameBorder="0"
+                      className="w-full h-full"
+                      title="Schedule Appointment"
+                    ></iframe>
+                  </div>
+                  <div className="p-3 text-center bg-gray-900 border-t border-gray-800">
+                    <a
+                      href="https://www.cal.id/lbb-us"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-gray-200 hover:text-orange underline transition-colors"
+                    >
+                      Click here if booking window doesn&apos;t open automatically
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <div className="flex-1 overflow-y-auto p-6 md:p-10 bg-slate-950 text-white">
+                  <div className="max-w-xl mx-auto">
+                    <h3 className="text-2xl font-bold font-display mb-2">Send an Enquiry</h3>
+                    <p className="text-sm text-gray-400 mb-6">
+                      Share your project details and our team will respond shortly.
+                    </p>
+
+                    {status === 'success' ? (
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-emerald-200 space-y-3">
+                        <p className="font-semibold text-base">Enquiry Received</p>
+                        <p className="text-sm">{feedback}</p>
+                        <button
+                          type="button"
+                          onClick={() => setStatus('idle')}
+                          className="text-xs underline text-emerald-300 hover:text-white"
+                        >
+                          Submit another enquiry
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleEnquirySubmit} className="space-y-4">
+                        <input
+                          type="text"
+                          name="website"
+                          value={formData.website}
+                          onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                          tabIndex={-1}
+                          autoComplete="off"
+                          className="hidden"
+                          aria-hidden="true"
+                        />
+
+                        <div className="grid md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-300 mb-1">
+                              Full Name *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={formData.fullName}
+                              onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                              placeholder="Your full name"
+                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-300 mb-1">
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              required
+                              value={formData.email}
+                              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                              placeholder="you@company.com"
+                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-300 mb-1">
+                              Phone Number (Optional)
+                            </label>
+                            <input
+                              type="tel"
+                              value={formData.phone}
+                              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                              placeholder="+1 / +91 ..."
+                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-300 mb-1">
+                              Company / Brand Name (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.company}
+                              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                              placeholder="Your brand or agency"
+                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-300 mb-1">
+                            Service Required *
+                          </label>
+                          <select
+                            value={formData.service}
+                            onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                            className="w-full rounded-lg bg-slate-900 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange"
+                          >
+                            <option value="Video Editing">Video Editing</option>
+                            <option value="Content Systems">Content Systems</option>
+                            <option value="Full Brand Growth">Full Brand Growth</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-300 mb-1">
+                            Brief Description of Requirements *
+                          </label>
+                          <textarea
+                            required
+                            rows={4}
+                            minLength={10}
+                            value={formData.requirements}
+                            onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
+                            placeholder="Tell us about your content volume, timeline, and goals..."
+                            className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                          />
+                        </div>
+
+                        {status === 'error' && (
+                          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+                            {feedback}
+                          </div>
+                        )}
+
+                        <p className="text-xs text-gray-400">
+                          By submitting this enquiry, you agree that Lets Build Brand LLP may process
+                          your details to respond to your request in accordance with our{' '}
+                          <a href="/privacy-policy" className="text-orange underline hover:text-white">
+                            Privacy Policy
+                          </a>
+                          .
+                        </p>
+
+                        <button
+                          type="submit"
+                          disabled={status === 'loading'}
+                          className="w-full rounded-lg bg-orange hover:bg-orange/90 disabled:opacity-60 px-5 py-3 text-sm font-semibold text-white transition-colors"
+                        >
+                          {status === 'loading' ? 'Submitting Enquiry...' : 'Submit Enquiry'}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              )}
             </motion.div>
           </div>
         </div>
