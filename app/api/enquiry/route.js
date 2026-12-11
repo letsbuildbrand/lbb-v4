@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 
+// Note: In-memory rate limiting is best-effort per serverless instance and resets on cold starts.
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
-const DEDUPE_WINDOW_MS = 2 * 60 * 1000;
+const UPSTREAM_TIMEOUT_MS = 10000;
 
 const ipRequests = new Map();
-const recentSubmissions = new Map();
 
 function getClientIp(request) {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -27,27 +27,32 @@ function isRateLimited(ip) {
   return false;
 }
 
-function isDuplicate(key) {
-  const now = Date.now();
-  for (const [k, ts] of recentSubmissions.entries()) {
-    if (now - ts >= DEDUPE_WINDOW_MS) {
-      recentSubmissions.delete(k);
-    }
-  }
-  const prev = recentSubmissions.get(key);
-  if (prev && now - prev < DEDUPE_WINDOW_MS) {
-    return true;
-  }
-  recentSubmissions.set(key, now);
-  return false;
+function splitFullName(fullName) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { first_name: "", last_name: "" };
+  return {
+    first_name: parts[0],
+    last_name: parts.slice(1).join(" "),
+  };
 }
 
 export async function POST(request) {
   try {
+    if (process.env.N8N_ENQUIRY_ENABLED !== "true") {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "DISABLED",
+          error: "Enquiry intake is currently disabled. Please book a call or email info@letsbuildbrand.com.",
+        },
+        { status: 503 }
+      );
+    }
+
     const ip = getClientIp(request);
     if (isRateLimited(ip)) {
       return NextResponse.json(
-        { ok: false, error: "Too many requests. Please try again in a few minutes." },
+        { ok: false, code: "RATE_LIMITED", error: "Too many requests. Please try again in a few minutes." },
         { status: 429 }
       );
     }
@@ -57,21 +62,29 @@ export async function POST(request) {
     // Honeypot spam check
     if (body.website && String(body.website).trim() !== "") {
       return NextResponse.json(
-        { ok: false, error: "Invalid submission." },
+        { ok: false, code: "INVALID_SUBMISSION", error: "Invalid submission." },
         { status: 400 }
       );
     }
 
+    const eventId = String(body.event_id || "").trim();
     const fullName = String(body.fullName || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const phone = String(body.phone || "").trim();
-    const company = String(body.company || "").trim();
+    const companyName = String(body.company || "").trim();
     const service = String(body.service || "").trim();
     const requirements = String(body.requirements || "").trim();
 
+    if (!eventId) {
+      return NextResponse.json(
+        { ok: false, code: "VALIDATION_ERROR", error: "Missing enquiry event_id." },
+        { status: 400 }
+      );
+    }
+
     if (!fullName || fullName.length < 2) {
       return NextResponse.json(
-        { ok: false, error: "Please enter your full name." },
+        { ok: false, code: "VALIDATION_ERROR", error: "Please enter your full name." },
         { status: 400 }
       );
     }
@@ -79,30 +92,26 @@ export async function POST(request) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
       return NextResponse.json(
-        { ok: false, error: "Please enter a valid email address." },
+        { ok: false, code: "VALIDATION_ERROR", error: "Please enter a valid email address." },
         { status: 400 }
       );
     }
 
     if (!service) {
       return NextResponse.json(
-        { ok: false, error: "Please select a service." },
+        { ok: false, code: "VALIDATION_ERROR", error: "Please select a service." },
         { status: 400 }
       );
     }
 
     if (!requirements || requirements.length < 10) {
       return NextResponse.json(
-        { ok: false, error: "Please provide a brief description of your requirements (at least 10 characters)." },
+        {
+          ok: false,
+          code: "VALIDATION_ERROR",
+          error: "Please provide a brief description of your requirements (at least 10 characters).",
+        },
         { status: 400 }
-      );
-    }
-
-    const dedupeKey = `${email}:${requirements.slice(0, 80).toLowerCase()}`;
-    if (isDuplicate(dedupeKey)) {
-      return NextResponse.json(
-        { ok: false, error: "This enquiry was already submitted. Please wait a moment before trying again." },
-        { status: 409 }
       );
     }
 
@@ -112,22 +121,31 @@ export async function POST(request) {
 
     if (!webhookUrl) {
       return NextResponse.json(
-        { ok: false, error: "Enquiry intake service is not configured yet. Please email info@letsbuildbrand.com or book a call." },
+        {
+          ok: false,
+          code: "NOT_CONFIGURED",
+          error: "Enquiry intake service is not configured yet. Please email info@letsbuildbrand.com or book a call.",
+        },
         { status: 503 }
       );
     }
 
+    const { first_name, last_name } = splitFullName(fullName);
+
     const payload = {
-      fullName,
+      event_id: eventId,
+      first_name,
+      last_name,
+      full_name: fullName,
       email,
       phone: phone || null,
-      company: company || null,
+      company_name: companyName || null,
       service,
       requirements,
       source: body.source || "website",
       utm: body.utm || {},
-      pageUrl: body.pageUrl || null,
-      submittedAt: new Date().toISOString(),
+      page_url: body.pageUrl || null,
+      submitted_at: new Date().toISOString(),
     };
 
     const headers = {
@@ -137,26 +155,65 @@ export async function POST(request) {
       headers[authHeader] = authSecret;
     }
 
-    const upstream = await fetch(webhookUrl, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(payload),
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
 
-    if (!upstream.ok) {
+    let upstream;
+    try {
+      upstream = await fetch(webhookUrl, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err && err.name === "AbortError") {
+        return NextResponse.json(
+          { ok: false, code: "TIMEOUT", error: "Request timed out. Please try again." },
+          { status: 504 }
+        );
+      }
       return NextResponse.json(
-        { ok: false, error: "Unable to submit your enquiry right now. Please try again or email info@letsbuildbrand.com." },
+        { ok: false, code: "UPSTREAM_ERROR", error: "Unable to reach intake service. Please try again." },
         { status: 502 }
       );
     }
+    clearTimeout(timeoutId);
 
-    return NextResponse.json({
-      ok: true,
-      message: "Your enquiry has been received. Our team will review it and get back to you shortly.",
-    });
+    const upstreamData = await upstream.json().catch(() => null);
+
+    if (upstream.ok && upstreamData && upstreamData.ok === true && upstreamData.code === "RECEIVED") {
+      return NextResponse.json({
+        ok: true,
+        code: "RECEIVED",
+        event_id: eventId,
+        message: "Your enquiry has been received. Our team will review it and get back to you shortly.",
+      });
+    }
+
+    if (upstreamData && upstreamData.code === "PENDING_REVIEW") {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "PENDING_REVIEW",
+          error: "Your enquiry is pending review. Please wait before retrying.",
+        },
+        { status: 202 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        ok: false,
+        code: (upstreamData && upstreamData.code) || "UPSTREAM_REJECTED",
+        error: "Unable to confirm enquiry receipt. Please try again or email info@letsbuildbrand.com.",
+      },
+      { status: upstream.status >= 400 ? upstream.status : 502 }
+    );
   } catch (err) {
     return NextResponse.json(
-      { ok: false, error: "Unexpected error processing your enquiry. Please try again." },
+      { ok: false, code: "INTERNAL_ERROR", error: "Unexpected error processing your enquiry. Please try again." },
       { status: 500 }
     );
   }

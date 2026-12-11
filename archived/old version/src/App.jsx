@@ -1465,8 +1465,14 @@ const Home = ({ onOpenModal }) => (
   </>
 );
 
+const generateEventId = () =>
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `evt_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
 const BookingModal = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState('book');
+  const [eventId, setEventId] = useState(generateEventId);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -1511,19 +1517,21 @@ const BookingModal = ({ isOpen, onClose }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          event_id: eventId,
           source: 'website_modal',
           utm,
           pageUrl: window.location.href,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
+      if (!res.ok || data.ok !== true || data.code !== 'RECEIVED') {
         setStatus('error');
         setFeedback(data.error || 'Unable to submit your enquiry. Please try again.');
         return;
       }
       setStatus('success');
       setFeedback(data.message || 'Your enquiry has been received.');
+      setEventId(generateEventId());
       setFormData({
         fullName: '',
         email: '',
