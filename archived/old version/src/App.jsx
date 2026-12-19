@@ -1465,6 +1465,41 @@ const Home = ({ onOpenModal }) => (
   </>
 );
 
+const ATTRIBUTION_KEYS = [
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+  'campaign_id', 'adset_id', 'ad_id', 'fbclid'
+];
+
+const getPersistedAttribution = () => {
+  let stored = {};
+  try {
+    stored = JSON.parse(sessionStorage.getItem('lbb_attribution') || '{}');
+  } catch (e) {}
+  try {
+    const params = new URLSearchParams(window.location.search);
+    let updated = false;
+    for (const key of ATTRIBUTION_KEYS) {
+      const val = params.get(key);
+      if (val) {
+        stored[key] = val;
+        updated = true;
+      }
+    }
+    if (updated) {
+      sessionStorage.setItem('lbb_attribution', JSON.stringify(stored));
+    }
+  } catch (e) {}
+  return stored;
+};
+
+const hasTrackingConsent = () => {
+  try {
+    return localStorage.getItem('lbb_cookie_consent') === 'granted' && typeof window.fbq === 'function';
+  } catch (e) {
+    return false;
+  }
+};
+
 const generateEventId = () =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
@@ -1473,6 +1508,8 @@ const generateEventId = () =>
 const BookingModal = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState('book');
   const [eventId, setEventId] = useState(generateEventId);
+  const firedLeadIdsRef = useRef(new Set());
+  const firedScheduleRef = useRef(false);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -1497,6 +1534,25 @@ const BookingModal = ({ isOpen, onClose }) => {
     };
   }, [isOpen]);
 
+  // Persist attribution on mount & listen for Cal.com booking-success callback
+  useEffect(() => {
+    getPersistedAttribution();
+    const handleCalMessage = (e) => {
+      if (!e.origin || !e.origin.includes('cal.com')) return;
+      const msg = e.data;
+      const isBookingSuccess =
+        msg?.type === 'CAL:bookingSuccessful' ||
+        msg?.type === 'bookingSuccessful' ||
+        msg?.action === 'bookingSuccessful';
+      if (isBookingSuccess && !firedScheduleRef.current && hasTrackingConsent()) {
+        firedScheduleRef.current = true;
+        window.fbq('track', 'Schedule');
+      }
+    };
+    window.addEventListener('message', handleCalMessage);
+    return () => window.removeEventListener('message', handleCalMessage);
+  }, []);
+
   const handleEnquirySubmit = async (e) => {
     e.preventDefault();
     if (status === 'loading') return;
@@ -1504,11 +1560,10 @@ const BookingModal = ({ isOpen, onClose }) => {
     setStatus('loading');
     setFeedback('');
 
-    const params = new URLSearchParams(window.location.search);
+    const attribution = getPersistedAttribution();
     const utm = {};
     for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
-      const val = params.get(key);
-      if (val) utm[key] = val;
+      if (attribution[key]) utm[key] = attribution[key];
     }
 
     try {
@@ -1518,16 +1573,25 @@ const BookingModal = ({ isOpen, onClose }) => {
         body: JSON.stringify({
           ...formData,
           event_id: eventId,
-          source: 'website_modal',
           utm,
+          attribution: {
+            campaign_id: attribution.campaign_id || null,
+            adset_id: attribution.adset_id || null,
+            ad_id: attribution.ad_id || null,
+            fbclid: attribution.fbclid || null,
+          },
           pageUrl: window.location.href,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok !== true || data.code !== 'RECEIVED') {
+      if (res.status !== 200 || data.ok !== true || data.code !== 'RECEIVED') {
         setStatus('error');
         setFeedback(data.error || 'Unable to submit your enquiry. Please try again.');
         return;
+      }
+      if (!firedLeadIdsRef.current.has(eventId) && hasTrackingConsent()) {
+        firedLeadIdsRef.current.add(eventId);
+        window.fbq('track', 'Lead', {}, { eventID: eventId });
       }
       setStatus('success');
       setFeedback(data.message || 'Your enquiry has been received.');

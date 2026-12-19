@@ -144,6 +144,10 @@ export async function POST(request) {
       requirements,
       source: "website",
       utm: body.utm || {},
+      campaign_id: body.attribution?.campaign_id || null,
+      adset_id: body.attribution?.adset_id || null,
+      ad_id: body.attribution?.ad_id || null,
+      fbclid: body.attribution?.fbclid || null,
       page_url: body.pageUrl || null,
       submitted_at: new Date().toISOString(),
     };
