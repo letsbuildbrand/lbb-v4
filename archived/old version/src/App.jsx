@@ -1505,11 +1505,43 @@ const generateEventId = () =>
     ? crypto.randomUUID()
     : `evt_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
+const COUNTRY_CODES = [
+  { name: 'India', code: 'IN', dial: '+91' },
+  { name: 'United States', code: 'US', dial: '+1' },
+  { name: 'United Kingdom', code: 'GB', dial: '+44' },
+  { name: 'Canada', code: 'CA', dial: '+1' },
+  { name: 'Australia', code: 'AU', dial: '+61' },
+  { name: 'United Arab Emirates', code: 'AE', dial: '+971' },
+  { name: 'Singapore', code: 'SG', dial: '+65' },
+  { name: 'Germany', code: 'DE', dial: '+49' },
+  { name: 'France', code: 'FR', dial: '+33' },
+  { name: 'Netherlands', code: 'NL', dial: '+31' },
+  { name: 'New Zealand', code: 'NZ', dial: '+64' },
+  { name: 'Ireland', code: 'IE', dial: '+353' },
+  { name: 'Saudi Arabia', code: 'SA', dial: '+966' },
+  { name: 'South Africa', code: 'ZA', dial: '+27' },
+  { name: 'Philippines', code: 'PH', dial: '+63' },
+  { name: 'Malaysia', code: 'MY', dial: '+60' },
+  { name: 'Indonesia', code: 'ID', dial: '+62' },
+  { name: 'Japan', code: 'JP', dial: '+81' },
+  { name: 'South Korea', code: 'KR', dial: '+82' },
+  { name: 'Brazil', code: 'BR', dial: '+55' },
+  { name: 'Mexico', code: 'MX', dial: '+52' },
+  { name: 'Spain', code: 'ES', dial: '+34' },
+  { name: 'Italy', code: 'IT', dial: '+39' },
+  { name: 'Sweden', code: 'SE', dial: '+46' },
+  { name: 'Switzerland', code: 'CH', dial: '+41' },
+];
+
 const BookingModal = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState('book');
   const [eventId, setEventId] = useState(generateEventId);
   const firedLeadIdsRef = useRef(new Set());
   const firedScheduleRef = useRef(false);
+  const [countrySearch, setCountrySearch] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState(COUNTRY_CODES[0]);
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -1557,6 +1589,36 @@ const BookingModal = ({ isOpen, onClose }) => {
     e.preventDefault();
     if (status === 'loading') return;
 
+    const errors = {};
+    const trimmedName = formData.fullName.trim();
+    const trimmedEmail = formData.email.trim();
+    const rawPhoneDigits = formData.phone.replace(/[^\d]/g, '');
+
+    if (!trimmedName || trimmedName.length < 2) {
+      errors.fullName = 'Please enter your full name.';
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+
+    let normalizedPhone = '';
+    if (rawPhoneDigits.length > 0) {
+      const candidate = `${selectedCountry.dial}${rawPhoneDigits}`;
+      if (!/^\+[1-9]\d{6,14}$/.test(candidate)) {
+        errors.phone = 'Please enter a valid phone number for the selected country code.';
+      } else {
+        normalizedPhone = candidate;
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setStatus('error');
+      setFeedback('Please correct the highlighted fields below.');
+      return;
+    }
+
+    setFieldErrors({});
     setStatus('loading');
     setFeedback('');
 
@@ -1572,6 +1634,9 @@ const BookingModal = ({ isOpen, onClose }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          fullName: trimmedName,
+          email: trimmedEmail,
+          phone: normalizedPhone,
           event_id: eventId,
           utm,
           attribution: {
@@ -1585,6 +1650,9 @@ const BookingModal = ({ isOpen, onClose }) => {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status !== 200 || data.ok !== true || data.code !== 'RECEIVED') {
+        if (data.field) {
+          setFieldErrors({ [data.field]: data.error });
+        }
         setStatus('error');
         setFeedback(data.error || 'Unable to submit your enquiry. Please try again.');
         return;
@@ -1724,48 +1792,113 @@ const BookingModal = ({ isOpen, onClose }) => {
                         <div className="grid md:grid-cols-2 gap-4">
                           <div>
                             <label className="block text-xs font-semibold text-gray-300 mb-1">
-                              Full Name *
+                              Full Name <span className="text-orange">*</span>
                             </label>
                             <input
                               type="text"
                               required
                               value={formData.fullName}
-                              onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                              onChange={(e) => {
+                                setFormData({ ...formData, fullName: e.target.value });
+                                if (fieldErrors.fullName) setFieldErrors({ ...fieldErrors, fullName: '' });
+                              }}
                               placeholder="Your full name"
-                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                              className={`w-full rounded-lg bg-white/5 border px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange ${
+                                fieldErrors.fullName ? 'border-red-500' : 'border-white/10'
+                              }`}
                             />
+                            {fieldErrors.fullName && (
+                              <p className="mt-1 text-xs text-red-400">{fieldErrors.fullName}</p>
+                            )}
                           </div>
                           <div>
                             <label className="block text-xs font-semibold text-gray-300 mb-1">
-                              Email Address *
+                              Email Address <span className="text-orange">*</span>
                             </label>
                             <input
                               type="email"
                               required
                               value={formData.email}
-                              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                              onChange={(e) => {
+                                setFormData({ ...formData, email: e.target.value });
+                                if (fieldErrors.email) setFieldErrors({ ...fieldErrors, email: '' });
+                              }}
                               placeholder="you@company.com"
-                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                              className={`w-full rounded-lg bg-white/5 border px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange ${
+                                fieldErrors.email ? 'border-red-500' : 'border-white/10'
+                              }`}
                             />
+                            {fieldErrors.email && (
+                              <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>
+                            )}
                           </div>
                         </div>
 
                         <div className="grid md:grid-cols-2 gap-4">
-                          <div>
+                          <div className="relative">
                             <label className="block text-xs font-semibold text-gray-300 mb-1">
-                              Phone Number (Optional)
+                              Phone Number <span className="text-gray-500 font-normal">(Optional)</span>
                             </label>
-                            <input
-                              type="tel"
-                              value={formData.phone}
-                              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                              placeholder="+1 / +91 ..."
-                              className="w-full rounded-lg bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange"
-                            />
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setShowCountryDropdown((prev) => !prev)}
+                                className="shrink-0 rounded-lg bg-white/5 border border-white/10 px-3 py-2.5 text-sm text-white hover:border-orange focus:outline-none focus:border-orange"
+                                aria-label="Select country calling code"
+                              >
+                                {selectedCountry.code} {selectedCountry.dial}
+                              </button>
+                              <input
+                                type="tel"
+                                value={formData.phone}
+                                onChange={(e) => {
+                                  setFormData({ ...formData, phone: e.target.value });
+                                  if (fieldErrors.phone) setFieldErrors({ ...fieldErrors, phone: '' });
+                                }}
+                                placeholder="98765 43210"
+                                className={`w-full rounded-lg bg-white/5 border px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange ${
+                                  fieldErrors.phone ? 'border-red-500' : 'border-white/10'
+                                }`}
+                              />
+                            </div>
+                            {showCountryDropdown && (
+                              <div className="absolute left-0 right-0 mt-1 z-30 rounded-lg bg-slate-900 border border-white/15 shadow-xl p-2 max-h-56 overflow-y-auto">
+                                <input
+                                  type="text"
+                                  value={countrySearch}
+                                  onChange={(e) => setCountrySearch(e.target.value)}
+                                  placeholder="Search country or code..."
+                                  className="w-full mb-2 rounded bg-white/5 border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange"
+                                />
+                                {COUNTRY_CODES.filter(
+                                  (c) =>
+                                    c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
+                                    c.dial.includes(countrySearch) ||
+                                    c.code.toLowerCase().includes(countrySearch.toLowerCase())
+                                ).map((c) => (
+                                  <button
+                                    key={`${c.code}-${c.dial}`}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedCountry(c);
+                                      setShowCountryDropdown(false);
+                                      setCountrySearch('');
+                                    }}
+                                    className="w-full text-left px-2.5 py-1.5 text-xs text-gray-200 hover:bg-white/10 rounded flex justify-between"
+                                  >
+                                    <span>{c.name}</span>
+                                    <span className="text-gray-400">{c.dial}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                            {fieldErrors.phone && (
+                              <p className="mt-1 text-xs text-red-400">{fieldErrors.phone}</p>
+                            )}
                           </div>
                           <div>
                             <label className="block text-xs font-semibold text-gray-300 mb-1">
-                              Company / Brand Name (Optional)
+                              Company / Brand Name <span className="text-gray-500 font-normal">(Optional)</span>
                             </label>
                             <input
                               type="text"
@@ -1779,7 +1912,7 @@ const BookingModal = ({ isOpen, onClose }) => {
 
                         <div>
                           <label className="block text-xs font-semibold text-gray-300 mb-1">
-                            Service Required *
+                            Service Required <span className="text-orange">*</span>
                           </label>
                           <select
                             value={formData.service}
@@ -1791,16 +1924,17 @@ const BookingModal = ({ isOpen, onClose }) => {
                             <option value="Full Brand Growth">Full Brand Growth</option>
                             <option value="Other">Other</option>
                           </select>
+                          {fieldErrors.service && (
+                            <p className="mt-1 text-xs text-red-400">{fieldErrors.service}</p>
+                          )}
                         </div>
 
                         <div>
                           <label className="block text-xs font-semibold text-gray-300 mb-1">
-                            Brief Description of Requirements *
+                            Project Description <span className="text-gray-500 font-normal">(Optional)</span>
                           </label>
                           <textarea
-                            required
                             rows={4}
-                            minLength={10}
                             value={formData.requirements}
                             onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
                             placeholder="Tell us about your content volume, timeline, and goals..."

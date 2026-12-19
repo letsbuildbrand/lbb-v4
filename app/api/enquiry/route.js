@@ -84,7 +84,7 @@ export async function POST(request) {
 
     if (!fullName || fullName.length < 2) {
       return NextResponse.json(
-        { ok: false, code: "VALIDATION_ERROR", error: "Please enter your full name." },
+        { ok: false, code: "VALIDATION_ERROR", field: "fullName", error: "Please enter your full name." },
         { status: 400 }
       );
     }
@@ -92,25 +92,32 @@ export async function POST(request) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
       return NextResponse.json(
-        { ok: false, code: "VALIDATION_ERROR", error: "Please enter a valid email address." },
+        { ok: false, code: "VALIDATION_ERROR", field: "email", error: "Please enter a valid email address." },
         { status: 400 }
       );
+    }
+
+    let normalizedPhone = null;
+    if (phone) {
+      const cleaned = phone.replace(/[\s\-().]/g, "");
+      const e164 = cleaned.startsWith("+") ? cleaned : `+${cleaned}`;
+      if (!/^\+[1-9]\d{6,14}$/.test(e164)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: "VALIDATION_ERROR",
+            field: "phone",
+            error: "Please enter a valid international phone number (e.g. +919876543210).",
+          },
+          { status: 400 }
+        );
+      }
+      normalizedPhone = e164;
     }
 
     if (!service) {
       return NextResponse.json(
-        { ok: false, code: "VALIDATION_ERROR", error: "Please select a service." },
-        { status: 400 }
-      );
-    }
-
-    if (!requirements || requirements.length < 10) {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: "VALIDATION_ERROR",
-          error: "Please provide a brief description of your requirements (at least 10 characters).",
-        },
+        { ok: false, code: "VALIDATION_ERROR", field: "service", error: "Please select a service." },
         { status: 400 }
       );
     }
@@ -138,10 +145,10 @@ export async function POST(request) {
       last_name,
       full_name: fullName,
       email,
-      phone: phone || null,
+      phone: normalizedPhone,
       company_name: companyName || null,
       service,
-      requirements,
+      requirements: requirements || null,
       source: "website",
       utm: body.utm || {},
       campaign_id: body.attribution?.campaign_id || null,
