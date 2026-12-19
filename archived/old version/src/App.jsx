@@ -1604,7 +1604,7 @@ const BookingModal = ({ isOpen, onClose }) => {
                 <>
                   <div className="flex-1 w-full h-full bg-white">
                     <iframe
-                      src="https://www.cal.id/lbb-us"
+                      src="https://cal.com/video-editing/lbb-free-discovery-call?embed=true"
                       style={{ border: 0 }}
                       width="100%"
                       height="100%"
@@ -1615,7 +1615,7 @@ const BookingModal = ({ isOpen, onClose }) => {
                   </div>
                   <div className="p-3 text-center bg-gray-900 border-t border-gray-800">
                     <a
-                      href="https://www.cal.id/lbb-us"
+                      href="https://cal.com/video-editing/lbb-free-discovery-call"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs text-gray-200 hover:text-orange underline transition-colors"
